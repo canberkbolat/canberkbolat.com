@@ -120,33 +120,6 @@ p { margin: 0 0 1em; }
 .band-logo { line-height: 0; }
 .band-logo img { height: 84px; width: auto; }
 
-/* Yönetmelikler menüsü */
-.band-actions { margin-top: 1rem; }
-.docs-menu { position: relative; display: inline-block; }
-.docs-menu summary {
-  list-style: none; cursor: pointer; user-select: none;
-  display: inline-flex; align-items: center; gap: .5rem;
-  background: var(--white); color: var(--ink); font-weight: 600; font-size: .93rem;
-  padding: .5rem .85rem; border-radius: 4px;
-}
-.docs-menu summary::-webkit-details-marker { display: none; }
-.docs-menu summary:hover { background: var(--concrete); }
-.docs-menu summary svg { width: 16px; height: 16px; }
-.docs-menu summary .chev { width: 12px; height: 12px; transition: transform .15s; }
-.docs-menu[open] summary .chev { transform: rotate(180deg); }
-.docs-panel {
-  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 320px; max-width: min(440px, 90vw);
-  background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: 6px;
-  box-shadow: 0 12px 32px rgba(14, 26, 38, .18); padding: .4rem;
-}
-.docs-panel ul { list-style: none; margin: 0; padding: 0; }
-.docs-panel a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .6rem .7rem; border-radius: 4px; color: var(--ink); text-decoration: none; }
-.docs-panel a:hover { background: var(--paper); }
-.docs-panel a:hover .docs-name { color: var(--link); }
-.docs-name { font-weight: 500; font-size: .95rem; }
-.docs-size { color: var(--muted); font-size: .82rem; white-space: nowrap; }
-.docs-empty { margin: 0; padding: .6rem .7rem; color: var(--muted); font-size: .92rem; }
-
 /* ---------- Page body with aside ---------- */
 .page-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 4rem; padding-top: 2.25rem; padding-bottom: 5rem; }
 .section-title { display: flex; align-items: baseline; gap: .75rem; padding-bottom: .9rem; border-bottom: 2px solid var(--ink); margin-bottom: .25rem; }
@@ -186,6 +159,8 @@ p { margin: 0 0 1em; }
 .aside-block h2 { font-size: 1.05rem; margin-bottom: .9rem; }
 .aside-block p { color: var(--steel); font-size: .95rem; }
 .aside-block p:last-child { margin-bottom: 0; }
+.aside-sub + .aside-sub { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--concrete); }
+.aside-sub h3 { font-size: .9rem; font-weight: 600; font-stretch: 100%; color: var(--steel); margin-bottom: .6rem; }
 .file-list { list-style: none; margin: 0; padding: 0; }
 .file-list li + li { border-top: 1px solid var(--concrete); }
 .file-list a { display: block; padding: .6rem 0; color: var(--ink); text-decoration: none; }

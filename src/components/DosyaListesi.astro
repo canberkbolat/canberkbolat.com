@@ -1,16 +1,21 @@
 ---
 import { dosyalariListele } from '../lib/dosyalar';
 
-// public/dosyalar/<klasor>/ içine konan dosyalar burada indirilebilir olarak listelenir.
+// public/<kok>/<klasor>/ içine konan dosyalar indirilebilir liste olarak gösterilir.
+// kok: 'dosyalar' ya da 'yonetmelikler'
+// kutu: true ise kendi kutusu içinde (başlık h2), false ise başka bir kutunun içinde alt başlıkla (h3) çizilir.
 interface Props {
+  kok: string;
   klasor: string;
   baslik: string;
+  kutu?: boolean;
 }
-const { klasor, baslik } = Astro.props;
-const dosyalar = dosyalariListele('dosyalar', klasor);
+const { kok, klasor, baslik, kutu = true } = Astro.props;
+const dosyalar = dosyalariListele(kok, klasor);
+const Baslik = kutu ? 'h2' : 'h3';
 ---
-<div class="aside-block">
-  <h2>{baslik}</h2>
+<div class={kutu ? 'aside-block' : 'aside-sub'}>
+  <Baslik>{baslik}</Baslik>
   {dosyalar.length === 0 ? (
     <p>Henüz dosya eklenmedi.</p>
   ) : (

@@ -37,7 +37,7 @@ Logoyu `public/img/` klasörüne `imo-logo.png` ya da `imo-logo.svg` adıyla koy
 
 ## Yönetmelik eklemek
 
-PDF dosyasını ilgili klasöre yükle; sayfadaki **Yönetmelikler** butonunda otomatik listelenir:
+PDF dosyasını ilgili klasöre yükle; sayfanın sağ sütunundaki Yönetmelikler bölümünde otomatik listelenir:
 
 - Ders: `public/yonetmelikler/structural-analysis-1-practice/`
 - Kurs: `public/yonetmelikler/imo-2026-aralik-sap2000/`

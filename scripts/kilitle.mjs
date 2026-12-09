@@ -8,6 +8,9 @@ import { webcrypto as crypto } from 'node:crypto';
 const DIST = 'dist';
 const ITER = 250000;
 const sifre = (process.env.KURS_SIFRE || '').trim();
+// GEÇİCİ: true iken şifre sorulmaz, "Sayfayı aç" her durumda sayfayı açar (içerik şifrelenmeden yayınlanır).
+// HTTPS sertifikası gelince false yapılacak.
+const GECICI_SIFRESIZ = true;
 
 const BASLA = '<span hidden data-kilit-basla></span>';
 const BITIR = '<span hidden data-kilit-bitir></span>';
@@ -62,6 +65,15 @@ const COZUCU = `
   }
   kutular.forEach((kutu) => {
     const id = 'kilit:' + kutu.dataset.kilit;
+    const acikIcerik = kutu.querySelector('template[data-kilit-acik]');
+    if (acikIcerik) {
+      kutu.querySelector('.kilit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        kutu.innerHTML = acikIcerik.innerHTML;
+        kutu.classList.add('acik');
+      });
+      return;
+    }
     const veriEl = kutu.querySelector('script[type="application/json"]');
     if (!veriEl) return;
     const veri = JSON.parse(veriEl.textContent);
@@ -115,7 +127,9 @@ for (const dosya of htmlDosyalari(DIST)) {
     if (z < 0) throw new Error(`${dosya}: kilit bitiş işareti bulunamadı`);
     const icerik = html.slice(a + BASLA.length, z);
     let yerine;
-    if (sifre) {
+    if (GECICI_SIFRESIZ) {
+      yerine = FORM + `<template data-kilit-acik>${icerik}</template>`;
+    } else if (sifre) {
       const veri = await sifrele(icerik, sifre);
       yerine = FORM + `<script type="application/json">${JSON.stringify(veri)}</script>`;
     } else {
@@ -124,11 +138,13 @@ for (const dosya of htmlDosyalari(DIST)) {
     html = html.slice(0, a) + yerine + html.slice(z + BITIR.length);
     sayi++;
   }
-  if (sifre) html = html.replace('</body>', `${COZUCU}</body>`);
+  if (sifre || GECICI_SIFRESIZ) html = html.replace('</body>', `${COZUCU}</body>`);
   fs.writeFileSync(dosya, html);
 }
 
-if (sayi > 0 && !sifre) {
+if (GECICI_SIFRESIZ) {
+  console.warn(`[kilitle] GEÇİCİ: şifre kontrolü kapalı, ${sayi} alan şifresiz yayınlandı.`);
+} else if (sayi > 0 && !sifre) {
   console.warn(`[kilitle] UYARI: KURS_SIFRE tanımlı değil. ${sayi} kilitli alan yayınlanmadı.`);
 } else {
   console.log(`[kilitle] ${sayi} kilitli alan şifrelendi.`);

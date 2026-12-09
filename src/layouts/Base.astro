@@ -1,0 +1,49 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/archivo/wdth-italic.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Canberk Bolat — yapı analizi dersleri ve SAP2000 kursları' } = Astro.props;
+const path = Astro.url.pathname;
+const current = (p: string) => (path.startsWith(p) ? 'page' : undefined);
+const pageTitle = title === 'Ana Sayfa' ? 'Canberk Bolat' : `${title} | Canberk Bolat`;
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a href="/" class="wordmark" aria-label="Canberk Bolat, ana sayfa">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <path d="M1 16.5 H21 M6 6.5 H16 M1 16.5 L6 6.5 L11 16.5 L16 6.5 L21 16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+          Canberk Bolat
+        </a>
+        <nav class="site-nav" aria-label="Ana menü">
+          <a href="/dersler/" aria-current={current('/dersler')}>Dersler</a>
+          <a href="/kurslar/" aria-current={current('/kurslar')}>Kurslar</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} Canberk Bolat</span>
+        <span><a href="/dersler/">Dersler</a> &nbsp; <a href="/kurslar/">Kurslar</a></span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+---
+import { dosyalariListele } from '../lib/dosyalar';
+
+// public/yonetmelikler/<klasor>/ içine konan her PDF bu listede otomatik görünür.
+interface Props {
+  klasor: string;
+}
+const { klasor } = Astro.props;
+const dosyalar = dosyalariListele('yonetmelikler', klasor);
+---
+<details class="docs-menu">
+  <summary>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z M9.5 1.5V5H13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" /></svg>
+    Yönetmelikler
+    <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </summary>
+  <div class="docs-panel">
+    {dosyalar.length === 0 ? (
+      <p class="docs-empty">Henüz yönetmelik eklenmedi.</p>
+    ) : (
+      <ul>
+        {dosyalar.map((d) => (
+          <li>
+            <a href={d.url} download>
+              <span class="docs-name">{d.ad}</span>
+              <span class="docs-size">{d.tur}, {d.boyut}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</details>
+
+<script>
+  // Menü dışına tıklanınca ya da Esc'e basılınca kapat
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll<HTMLDetailsElement>('details.docs-menu[open]').forEach((d) => {
+      if (!d.contains(e.target as Node)) d.open = false;
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll<HTMLDetailsElement>('details.docs-menu[open]').forEach((d) => (d.open = false));
+  });
+</script>

@@ -1,0 +1,28 @@
+---
+import { dosyalariListele } from '../lib/dosyalar';
+
+// public/dosyalar/<klasor>/ içine konan dosyalar burada indirilebilir olarak listelenir.
+interface Props {
+  klasor: string;
+  baslik: string;
+}
+const { klasor, baslik } = Astro.props;
+const dosyalar = dosyalariListele('dosyalar', klasor);
+---
+<div class="aside-block">
+  <h2>{baslik}</h2>
+  {dosyalar.length === 0 ? (
+    <p>Henüz dosya eklenmedi.</p>
+  ) : (
+    <ul class="file-list">
+      {dosyalar.map((d) => (
+        <li>
+          <a href={d.url} download>
+            <span class="file-name">{d.ad}</span>
+            <span class="file-meta">{d.tur}, {d.boyut}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

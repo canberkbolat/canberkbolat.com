@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Duyurular from '../../../components/Duyurular.astro';
+import Odevler from '../../../components/Odevler.astro';
+import DosyaListesi from '../../../components/DosyaListesi.astro';
+import Yonetmelikler from '../../../components/Yonetmelikler.astro';
+import BeamDiagram from '../../../components/BeamDiagram.astro';
+
+const klasor = 'structural-analysis-1-practice';
+---
+<Base title="Structural Analysis 1 Practice">
+  <section class="band">
+    <div class="wrap">
+      <div>
+        <nav class="crumbs" aria-label="Konum">
+          <a href="/">Ana sayfa</a><span class="sep">/</span><a href="/dersler/">Dersler</a><span class="sep">/</span>Structural Analysis 1 Practice
+        </nav>
+        <h1>Structural Analysis 1 Practice</h1>
+        <dl class="facts-line">
+          <div><dt>Ders</dt><dd>Yapı Statiği 1 Uygulama</dd></div>
+          <div><dt>Dönem</dt><dd>2026–2027 Güz</dd></div>
+        </dl>
+        <div class="band-actions"><Yonetmelikler klasor={klasor} /></div>
+      </div>
+      <BeamDiagram />
+    </div>
+  </section>
+
+  <div class="wrap page-body">
+    <div class="main-col">
+      <Duyurular klasor={klasor} />
+      <Odevler klasor={klasor} />
+    </div>
+
+    <aside>
+      <DosyaListesi klasor={klasor} baslik="Dersten önce indirilecek dosyalar" />
+      <div class="aside-block">
+        <h2>Uygulamalar</h2>
+        <ul class="tool-list">
+          <li>
+            <strong>Model ağırlığı hesaplama</strong>
+            <span>SAP2000 .s2k dosyanı yükle, modelin toplam ağırlığını gör. Yakında.</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</Base>

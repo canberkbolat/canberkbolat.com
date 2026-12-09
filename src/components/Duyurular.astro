@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+
+interface Props {
+  klasor: string; // src/content/duyurular altındaki klasör adı
+}
+const { klasor } = Astro.props;
+
+const hepsi = await getCollection('duyurular', ({ id }) => id.startsWith(`${klasor}/`));
+const sirali = hepsi.sort((a, b) => b.data.tarih.getTime() - a.data.tarih.getTime());
+const ogeler = await Promise.all(sirali.map(async (d) => ({ d, Icerik: (await render(d)).Content })));
+
+const ay = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' });
+const tam = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<section aria-labelledby={`duyurular-${klasor}`}>
+  <div class="section-title">
+    <h2 id={`duyurular-${klasor}`}>Duyurular</h2>
+    {ogeler.length > 0 && <span class="count">{ogeler.length}</span>}
+  </div>
+  {ogeler.length === 0 ? (
+    <p class="empty-state">Henüz duyuru yok. Yeni duyurular burada görünecek.</p>
+  ) : (
+    ogeler.map(({ d, Icerik }) => (
+      <article class:list={['ann', { important: d.data.onemli }]}>
+        <time class="date" datetime={d.data.tarih.toISOString().slice(0, 10)} title={tam.format(d.data.tarih)}>
+          <span class="day">{d.data.tarih.getDate()}</span>
+          <span class="month">{ay.format(d.data.tarih)}</span>
+        </time>
+        <div>
+          {d.data.onemli && <span class="flag">Önemli</span>}
+          <h3>{d.data.baslik}</h3>
+          <div class="body"><Icerik /></div>
+        </div>
+      </article>
+    ))
+  )}
+</section>

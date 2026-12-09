@@ -1,0 +1,26 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+// Duyurular: src/content/duyurular/<ders-ya-da-kurs-klasoru>/<dosya>.md
+const duyurular = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/duyurular' }),
+  schema: z.object({
+    baslik: z.string(),
+    tarih: z.coerce.date(),
+    onemli: z.boolean().default(false),
+  }),
+});
+
+// Ödevler: src/content/odevler/<ders-klasoru>/<dosya>.md
+const odevler = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/odevler' }),
+  schema: z.object({
+    baslik: z.string(),
+    sira: z.number(),
+    indirme_linki: z.string().url().optional(),
+    yukleme_linki: z.string().url().optional(),
+    son_teslim: z.coerce.date().optional(),
+  }),
+});
+
+export const collections = { duyurular, odevler };

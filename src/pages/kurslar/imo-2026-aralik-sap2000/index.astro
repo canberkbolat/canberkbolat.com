@@ -1,0 +1,43 @@
+---
+import fs from 'node:fs';
+import Base from '../../../layouts/Base.astro';
+import Duyurular from '../../../components/Duyurular.astro';
+import Yonetmelikler from '../../../components/Yonetmelikler.astro';
+
+// İMO logosu: public/img/ klasörüne imo-logo.svg ya da imo-logo.png koyulursa otomatik görünür.
+const logo = ['imo-logo.svg', 'imo-logo.png'].find((f) => fs.existsSync(`public/img/${f}`));
+---
+<Base title="İMO 2026 Aralık SAP2000 Kursu">
+  <section class="band">
+    <div class="wrap">
+      <div>
+        <nav class="crumbs" aria-label="Konum">
+          <a href="/">Ana sayfa</a><span class="sep">/</span><a href="/kurslar/">Kurslar</a><span class="sep">/</span>İMO 2026 Aralık SAP2000
+        </nav>
+        <h1>İMO 2026 Aralık SAP2000 Kursu</h1>
+        <dl class="facts-line">
+          <div><dt>Düzenleyen</dt><dd>İnşaat Mühendisleri Odası</dd></div>
+          <div><dt>Tarih</dt><dd>Aralık 2026</dd></div>
+          <div><dt>Program</dt><dd>SAP2000</dd></div>
+        </dl>
+        <div class="band-actions"><Yonetmelikler klasor="imo-2026-aralik-sap2000" /></div>
+      </div>
+      {logo && (
+        <div class="band-logo">
+          <img src={`/img/${logo}`} alt="İnşaat Mühendisleri Odası logosu" />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <div class="wrap page-body">
+    <Duyurular klasor="imo-2026-aralik-sap2000" />
+
+    <aside>
+      <div class="aside-block">
+        <h2>Kurs dosyaları</h2>
+        <p>Model dosyaları ve sunumlar, kursta verilecek şifreyle açılan bir alanda paylaşılacak.</p>
+      </div>
+    </aside>
+  </div>
+</Base>

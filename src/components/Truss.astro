@@ -1,0 +1,97 @@
+---
+// Pratt kafes kiriş: aks çizgileri, aks balonları, mesnetler ve düğüm yükleri.
+// Sayfa açılırken çubuklar sırayla çizilir, ardından yükler gelir.
+const n = 6;
+const x0 = 60, dx = 90, yb = 250, yt = 140;
+const xs = Array.from({ length: n + 1 }, (_, i) => x0 + i * dx);
+
+type M = [number, number, number, number];
+const members: M[] = [];
+// alt ve üst başlık
+for (let i = 0; i < n; i++) members.push([xs[i], yb, xs[i + 1], yb]);
+for (let i = 0; i < n; i++) members.push([xs[i], yt, xs[i + 1], yt]);
+// dikmeler
+for (let i = 0; i <= n; i++) members.push([xs[i], yb, xs[i], yt]);
+// diyagonaller (Pratt: ortaya doğru inen)
+for (let i = 0; i < n / 2; i++) members.push([xs[i], yt, xs[i + 1], yb]);
+for (let i = n / 2; i < n; i++) members.push([xs[i + 1], yt, xs[i], yb]);
+
+const axes = 'ABCDEFG'.split('');
+const loads = xs.slice(1, n);
+---
+<div class="diagram truss" aria-hidden="true">
+  <svg viewBox="0 0 640 330" role="presentation">
+    <!-- aks çizgileri ve balonlar -->
+    <g class="grid">
+      {xs.map((x, i) => (
+        <g>
+          <line x1={x} y1={42} x2={x} y2={300} />
+          <circle cx={x} cy={26} r={13} />
+          <text x={x} y={30.5}>{axes[i]}</text>
+        </g>
+      ))}
+    </g>
+
+    <!-- yükler -->
+    <g class="loads">
+      {loads.map((x, i) => (
+        <g style={`--d:${1.5 + i * 0.07}s`}>
+          <line x1={x} y1={64} x2={x} y2={128} />
+          <path d={`M${x - 5} ${120} L${x} ${132} L${x + 5} ${120} Z`} />
+        </g>
+      ))}
+    </g>
+
+    <!-- çubuklar -->
+    <g class="members">
+      {members.map(([a, b, c, d], i) => (
+        <line x1={a} y1={b} x2={c} y2={d} pathLength="1" style={`--d:${i * 0.035}s`} />
+      ))}
+    </g>
+
+    <!-- düğümler -->
+    <g class="joints">
+      {xs.map((x) => <circle cx={x} cy={yb} r={3.5} />)}
+      {xs.map((x) => <circle cx={x} cy={yt} r={3.5} />)}
+    </g>
+
+    <!-- mesnetler: solda sabit, sağda kayıcı -->
+    <g class="supports">
+      <path d={`M${xs[0]} ${yb + 4} L${xs[0] - 13} ${yb + 24} L${xs[0] + 13} ${yb + 24} Z`} />
+      <line x1={xs[0] - 20} y1={yb + 24} x2={xs[0] + 20} y2={yb + 24} />
+      {[-16, -8, 0, 8, 16].map((o) => <line class="hatch" x1={xs[0] + o} y1={yb + 24} x2={xs[0] + o - 6} y2={yb + 31} />)}
+      <path d={`M${xs[n]} ${yb + 4} L${xs[n] - 13} ${yb + 20} L${xs[n] + 13} ${yb + 20} Z`} />
+      <circle cx={xs[n] - 7} cy={yb + 24} r={3.5} />
+      <circle cx={xs[n] + 7} cy={yb + 24} r={3.5} />
+      <line x1={xs[n] - 20} y1={yb + 28} x2={xs[n] + 20} y2={yb + 28} />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .truss .grid line { stroke: #b9c3cc; stroke-width: 1; stroke-dasharray: 5 5; }
+  .truss .grid circle { fill: #fff; stroke: #8796a4; stroke-width: 1.2; }
+  .truss .grid text { font: 600 12.5px var(--font); fill: #5f6e7b; text-anchor: middle; font-stretch: 110%; }
+  .truss .members line { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+  .truss .joints circle { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  .truss .supports path, .truss .supports circle { fill: #fff; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  .truss .supports line { stroke: var(--ink); stroke-width: 2; }
+  .truss .supports .hatch { stroke-width: 1.2; }
+  .truss .loads line { stroke: var(--signal); stroke-width: 2.5; }
+  .truss .loads path { fill: var(--signal); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .truss .members line {
+      stroke-dasharray: 1; stroke-dashoffset: 1;
+      animation: draw .55s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: var(--d);
+    }
+    .truss .joints, .truss .supports { opacity: 0; animation: show .4s ease forwards 1.3s; }
+    .truss .loads g {
+      opacity: 0; transform: translateY(-14px);
+      animation: drop .45s cubic-bezier(.3, 0, .2, 1) forwards; animation-delay: var(--d);
+    }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes show { to { opacity: 1; } }
+  @keyframes drop { to { opacity: 1; transform: none; } }
+</style>

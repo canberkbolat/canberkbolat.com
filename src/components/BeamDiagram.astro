@@ -1,0 +1,59 @@
+---
+// İki açıklıklı sürekli kiriş, yayılı yük ve eğilme momenti diyagramı (koyu zemin için).
+const xA = 30, L = 230, yBeam = 96, yBase = 196;
+const xB = xA + L, xC = xA + 2 * L;
+// M(x) = 3/8 wL x - w x^2/2 (wL^2/8 = 1 olacak şekilde normalize), ölçek: 1 -> 42px
+const scale = 42;
+const M = (t: number) => 3 * t - 4 * t * t; // t = x/L, M/(wL^2/8)
+const pts: string[] = [];
+for (let i = 0; i <= 40; i++) {
+  const t = i / 40;
+  pts.push(`${(xA + t * L).toFixed(1)},${(yBase + M(t) * scale).toFixed(1)}`);
+}
+for (let i = 40; i >= 0; i--) {
+  const t = i / 40;
+  pts.push(`${(xC - t * L).toFixed(1)},${(yBase + M(t) * scale).toFixed(1)}`);
+}
+const momentPath = `M${xA},${yBase} L${pts.join(' L')} L${xC},${yBase} Z`;
+const arrows = Array.from({ length: 21 }, (_, i) => xA + (i * 2 * L) / 20);
+---
+<div class="diagram beam" aria-hidden="true">
+  <svg viewBox="16 24 496 224">
+    <g class="udl">
+      <line x1={xA} y1={44} x2={xC} y2={44} />
+      {arrows.map((x) => (
+        <g>
+          <line x1={x} y1={44} x2={x} y2={84} />
+          <path d={`M${x - 3.5} 78 L${x} 87 L${x + 3.5} 78 Z`} />
+        </g>
+      ))}
+      <text x={xC} y={34} text-anchor="end">q</text>
+    </g>
+
+    <line class="member" x1={xA} y1={yBeam} x2={xC} y2={yBeam} />
+    <g class="supports">
+      {[xA, xB, xC].map((x, i) => (
+        <g>
+          <path d={`M${x} ${yBeam + 3} L${x - 10} ${yBeam + 19} L${x + 10} ${yBeam + 19} Z`} />
+          {i > 0 && <line x1={x - 14} y1={yBeam + 24} x2={x + 14} y2={yBeam + 24} />}
+        </g>
+      ))}
+    </g>
+
+    <line class="base" x1={xA} y1={yBase} x2={xC} y2={yBase} />
+    <path class="moment" d={momentPath} />
+    <text class="label" x={xA + L * 0.375} y={yBase + M(0.375) * scale + 22} text-anchor="middle">M</text>
+  </svg>
+</div>
+
+<style>
+  .beam .udl line { stroke: var(--signal); stroke-width: 1.6; }
+  .beam .udl path { fill: var(--signal); }
+  .beam .udl text, .beam .label { font: italic 600 15px var(--font); fill: var(--signal); }
+  .beam .label { fill: #9cc0ff; }
+  .beam .member { stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+  .beam .supports path { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round; }
+  .beam .supports line { stroke: #fff; stroke-width: 1.8; }
+  .beam .base { stroke: #5f7386; stroke-width: 1; }
+  .beam .moment { fill: rgba(122, 164, 255, .18); stroke: #9cc0ff; stroke-width: 1.8; stroke-linejoin: round; }
+</style>

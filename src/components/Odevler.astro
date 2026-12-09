@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+
+interface Props {
+  klasor: string;
+}
+const { klasor } = Astro.props;
+
+const hepsi = await getCollection('odevler', ({ id }) => id.startsWith(`${klasor}/`));
+const sirali = hepsi.sort((a, b) => b.data.sira - a.data.sira); // en yeni ödev üstte
+const ogeler = await Promise.all(sirali.map(async (o) => ({ o, Icerik: (await render(o)).Content })));
+const tarih = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+---
+<section class="block" aria-labelledby={`odevler-${klasor}`}>
+  <div class="section-title">
+    <h2 id={`odevler-${klasor}`}>Ödevler</h2>
+    {ogeler.length > 0 && <span class="count">{ogeler.length}</span>}
+  </div>
+  {ogeler.length === 0 ? (
+    <p class="empty-state">Henüz ödev verilmedi.</p>
+  ) : (
+    ogeler.map(({ o, Icerik }) => (
+      <article class="hw">
+        <div class="hw-no" aria-hidden="true">{o.data.sira}</div>
+        <div class="hw-main">
+          <h3>{o.data.baslik}</h3>
+          {o.data.son_teslim && <p class="hw-due">Son teslim: {tarih.format(o.data.son_teslim)}</p>}
+          <div class="body"><Icerik /></div>
+          <div class="hw-actions">
+            {o.data.indirme_linki && (
+              <a class="btn btn-dark" href={o.data.indirme_linki} target="_blank" rel="noopener">Download assignment</a>
+            )}
+            {o.data.yukleme_linki && (
+              <a class="btn btn-line" href={o.data.yukleme_linki} target="_blank" rel="noopener">Upload your files</a>
+            )}
+          </div>
+        </div>
+      </article>
+    ))
+  )}
+</section>

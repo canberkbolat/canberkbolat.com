@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import Base from '../../../layouts/Base.astro';
 import Duyurular from '../../../components/Duyurular.astro';
 import DosyaListesi from '../../../components/DosyaListesi.astro';
+import KilitliAlan from '../../../components/KilitliAlan.astro';
 
 // İMO logosu: public/img/ klasörüne imo-logo.svg ya da imo-logo.png koyulursa otomatik görünür.
 const logo = ['imo-logo.svg', 'imo-logo.png'].find((f) => fs.existsSync(`public/img/${f}`));
@@ -29,18 +30,20 @@ const logo = ['imo-logo.svg', 'imo-logo.png'].find((f) => fs.existsSync(`public/
     </div>
   </section>
 
-  <div class="wrap page-body">
-    <Duyurular klasor="imo-2026-aralik-sap2000" />
+  <KilitliAlan id="imo-2026-aralik-sap2000">
+    <div class="wrap page-body">
+      <Duyurular klasor="imo-2026-aralik-sap2000" />
 
-    <aside>
-      <div class="aside-block">
-        <h2>Kurs dosyaları</h2>
-        <DosyaListesi kok="yonetmelikler" klasor="imo-2026-aralik-sap2000" baslik="Yönetmelikler" kutu={false} />
-        <div class="aside-sub">
-          <h3>Model dosyaları ve sunumlar</h3>
-          <p>Kursta verilecek şifreyle açılan bir alanda paylaşılacak.</p>
+      <aside>
+        <div class="aside-block">
+          <h2>Kurs dosyaları</h2>
+          <DosyaListesi kok="yonetmelikler" klasor="imo-2026-aralik-sap2000" baslik="Yönetmelikler" kutu={false} />
+          <div class="aside-sub">
+            <h3>Model dosyaları ve sunumlar</h3>
+            <p>Kurs boyunca buraya eklenecek.</p>
+          </div>
         </div>
-      </div>
-    </aside>
-  </div>
+      </aside>
+    </div>
+  </KilitliAlan>
 </Base>

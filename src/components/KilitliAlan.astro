@@ -1,0 +1,13 @@
+---
+// İçindeki her şey derlemeden sonra scripts/kilitle.mjs ile şifrelenir.
+// Şifre koddan değil, KURS_SIFRE ortam değişkeninden (GitHub'da "repository secret") gelir.
+interface Props {
+  id: string; // tarayıcının şifreyi hatırlaması için kullanılan anahtar
+}
+const { id } = Astro.props;
+---
+<div class="kilit" data-kilit={id}>
+  <span hidden data-kilit-basla></span>
+  <slot />
+  <span hidden data-kilit-bitir></span>
+</div>

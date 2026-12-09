@@ -20,6 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: withastro/action@v4
+        env:
+          # Kurs sayfasının şifresi: Settings → Secrets and variables → Actions → KURS_SIFRE
+          KURS_SIFRE: ${{ secrets.KURS_SIFRE }}
 
   deploy:
     needs: build

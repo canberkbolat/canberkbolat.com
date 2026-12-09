@@ -1,0 +1,131 @@
+// Derlemeden sonra çalışır: dist/ içindeki kilitli alanları şifreler.
+// Şifre KURS_SIFRE ortam değişkeninden okunur. Şifre yoksa içerik yayınlanmaz
+// (yerine "yapılandırılmadı" mesajı konur), yani içerik hiçbir zaman açık hâlde çıkmaz.
+import fs from 'node:fs';
+import path from 'node:path';
+import { webcrypto as crypto } from 'node:crypto';
+
+const DIST = 'dist';
+const ITER = 250000;
+const sifre = process.env.KURS_SIFRE || '';
+
+const BASLA = '<span hidden data-kilit-basla></span>';
+const BITIR = '<span hidden data-kilit-bitir></span>';
+const b64 = (buf) => Buffer.from(buf).toString('base64');
+
+async function sifrele(metin, parola) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const anahtarMalzemesi = await crypto.subtle.importKey('raw', new TextEncoder().encode(parola), 'PBKDF2', false, ['deriveKey']);
+  const anahtar = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' },
+    anahtarMalzemesi,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt'],
+  );
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, anahtar, new TextEncoder().encode(metin));
+  return { v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+}
+
+const FORM = `
+<div class="kilit-kapi">
+  <svg class="kilit-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  <h2>Bu sayfa kursiyerlere özel</h2>
+  <p>Duyuruları ve kurs dosyalarını görmek için kursta verilen şifreyi gir.</p>
+  <form class="kilit-form" novalidate>
+    <label for="kilit-sifre">Şifre</label>
+    <div class="kilit-satir">
+      <input id="kilit-sifre" name="sifre" type="password" autocomplete="current-password" required />
+      <button type="submit">Sayfayı aç</button>
+    </div>
+    <p class="kilit-hata" role="alert" hidden></p>
+  </form>
+</div>`;
+
+const YAPILANDIRILMADI = `
+<div class="kilit-kapi">
+  <h2>Bu sayfa kursiyerlere özel</h2>
+  <p>Sayfa şu an hazırlanıyor. Lütfen daha sonra tekrar dene.</p>
+</div>`;
+
+const COZUCU = `
+<script>
+(() => {
+  const kutular = document.querySelectorAll('[data-kilit]');
+  const b = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function coz(veri, parola) {
+    const m = await crypto.subtle.importKey('raw', new TextEncoder().encode(parola), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(veri.salt), iterations: veri.iter, hash: 'SHA-256' }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const acik = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(veri.iv) }, k, b(veri.ct));
+    return new TextDecoder().decode(acik);
+  }
+  kutular.forEach((kutu) => {
+    const id = 'kilit:' + kutu.dataset.kilit;
+    const veriEl = kutu.querySelector('script[type="application/json"]');
+    if (!veriEl) return;
+    const veri = JSON.parse(veriEl.textContent);
+    const form = kutu.querySelector('.kilit-form');
+    const hata = kutu.querySelector('.kilit-hata');
+    const girdi = kutu.querySelector('input');
+    const dugme = kutu.querySelector('button');
+    const ac = async (parola, hatirla) => {
+      const html = await coz(veri, parola);
+      kutu.innerHTML = html;
+      kutu.classList.add('acik');
+      if (hatirla) { try { localStorage.setItem(id, parola); } catch (e) {} }
+    };
+    let kayitli = null;
+    try { kayitli = localStorage.getItem(id); } catch (e) {}
+    if (kayitli) ac(kayitli, false).catch(() => { try { localStorage.removeItem(id); } catch (e) {} });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hata.hidden = true;
+      if (!girdi.value) { hata.textContent = 'Şifreyi yaz.'; hata.hidden = false; return; }
+      dugme.disabled = true; dugme.textContent = 'Açılıyor…';
+      try { await ac(girdi.value.trim(), true); }
+      catch (err) {
+        hata.textContent = 'Şifre yanlış. Kursta verilen şifreyi kontrol et.';
+        hata.hidden = false; dugme.disabled = false; dugme.textContent = 'Sayfayı aç';
+        girdi.select();
+      }
+    });
+  });
+})();
+</script>`;
+
+function htmlDosyalari(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? htmlDosyalari(p) : e.name.endsWith('.html') ? [p] : [];
+  });
+}
+
+let sayi = 0;
+for (const dosya of htmlDosyalari(DIST)) {
+  let html = fs.readFileSync(dosya, 'utf8');
+  if (!html.includes(BASLA)) continue;
+  while (html.includes(BASLA)) {
+    const a = html.indexOf(BASLA);
+    const z = html.indexOf(BITIR, a);
+    if (z < 0) throw new Error(`${dosya}: kilit bitiş işareti bulunamadı`);
+    const icerik = html.slice(a + BASLA.length, z);
+    let yerine;
+    if (sifre) {
+      const veri = await sifrele(icerik, sifre);
+      yerine = FORM + `<script type="application/json">${JSON.stringify(veri)}</script>`;
+    } else {
+      yerine = YAPILANDIRILMADI;
+    }
+    html = html.slice(0, a) + yerine + html.slice(z + BITIR.length);
+    sayi++;
+  }
+  if (sifre) html = html.replace('</body>', `${COZUCU}</body>`);
+  fs.writeFileSync(dosya, html);
+}
+
+if (sayi > 0 && !sifre) {
+  console.warn(`[kilitle] UYARI: KURS_SIFRE tanımlı değil. ${sayi} kilitli alan yayınlanmadı.`);
+} else {
+  console.log(`[kilitle] ${sayi} kilitli alan şifrelendi.`);
+}

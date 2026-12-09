@@ -66,3 +66,14 @@ Dear students, ...
 ```
 
 `son_teslim` isteğe bağlıdır. En yüksek sıra numaralı ödev en üstte görünür.
+
+## Kurs sayfası şifresi
+
+Kurs sayfasının içeriği (duyurular ve kurs dosyaları) şifreli yayınlanır. Şifre kodda değil, GitHub'da saklanır:
+**Settings → Secrets and variables → Actions → `KURS_SIFRE`**.
+
+Şifreyi değiştirmek için bu secret'ı güncelle, sonra **Actions → Siteyi yayınla → Run workflow** ile siteyi yeniden yayınla.
+Secret tanımlı değilse içerik hiç yayınlanmaz; sayfada "hazırlanıyor" mesajı görünür.
+
+Not: Repo herkese açık olduğu için `src/content/duyurular/imo-2026-aralik-sap2000/` altındaki duyuru metinleri GitHub'da okunabilir.
+Kursiyerlere özel dosyaları repoya değil, şifreli bağlantıyla paylaşılan bir yere koy.

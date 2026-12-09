@@ -7,7 +7,7 @@ import { webcrypto as crypto } from 'node:crypto';
 
 const DIST = 'dist';
 const ITER = 250000;
-const sifre = process.env.KURS_SIFRE || '';
+const sifre = (process.env.KURS_SIFRE || '').trim();
 
 const BASLA = '<span hidden data-kilit-basla></span>';
 const BITIR = '<span hidden data-kilit-bitir></span>';
@@ -36,7 +36,7 @@ const FORM = `
   <form class="kilit-form" novalidate>
     <label for="kilit-sifre">Şifre</label>
     <div class="kilit-satir">
-      <input id="kilit-sifre" name="sifre" type="password" autocomplete="current-password" required />
+      <input id="kilit-sifre" name="sifre" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required />
       <button type="submit">Sayfayı aç</button>
     </div>
     <p class="kilit-hata" role="alert" hidden></p>

@@ -8,11 +8,6 @@ import { webcrypto as crypto } from 'node:crypto';
 const DIST = 'dist';
 const ITER = 250000;
 const sifre = (process.env.KURS_SIFRE || '').trim();
-{
-  // Tanı amaçlı: şifrenin kendisini değil, yalnızca biçimini yazar.
-  const ham = process.env.KURS_SIFRE || '';
-  console.log(`[kilitle] şifre biçimi: uzunluk=${sifre.length}, ham uzunluk=${ham.length}, büyük harf=${/[A-ZÇĞİÖŞÜ]/.test(sifre)}, ASCII dışı=${/[^\x20-\x7e]/.test(sifre)}, boşluk=${/\s/.test(sifre)}`);
-}
 
 const BASLA = '<span hidden data-kilit-basla></span>';
 const BITIR = '<span hidden data-kilit-bitir></span>';
@@ -82,11 +77,15 @@ const COZUCU = `
     };
     let kayitli = null;
     try { kayitli = localStorage.getItem(id); } catch (e) {}
-    if (kayitli) ac(kayitli, false).catch(() => { try { localStorage.removeItem(id); } catch (e) {} });
+    if (kayitli && window.crypto && crypto.subtle) ac(kayitli, false).catch(() => { try { localStorage.removeItem(id); } catch (e) {} });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       hata.hidden = true;
       if (!girdi.value) { hata.textContent = 'Şifreyi yaz.'; hata.hidden = false; return; }
+      if (!window.crypto || !crypto.subtle) {
+        hata.textContent = 'Bu sayfa yalnızca güvenli bağlantıda (https://) açılabiliyor. Adresi https://canberkbolat.com olarak yazıp tekrar dene.';
+        hata.hidden = false; return;
+      }
       dugme.disabled = true; dugme.textContent = 'Açılıyor…';
       try { await ac(girdi.value.trim(), true); }
       catch (err) {

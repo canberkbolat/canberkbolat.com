@@ -8,6 +8,11 @@ import { webcrypto as crypto } from 'node:crypto';
 const DIST = 'dist';
 const ITER = 250000;
 const sifre = (process.env.KURS_SIFRE || '').trim();
+{
+  // Tanı amaçlı: şifrenin kendisini değil, yalnızca biçimini yazar.
+  const ham = process.env.KURS_SIFRE || '';
+  console.log(`[kilitle] şifre biçimi: uzunluk=${sifre.length}, ham uzunluk=${ham.length}, büyük harf=${/[A-ZÇĞİÖŞÜ]/.test(sifre)}, ASCII dışı=${/[^\x20-\x7e]/.test(sifre)}, boşluk=${/\s/.test(sifre)}`);
+}
 
 const BASLA = '<span hidden data-kilit-basla></span>';
 const BITIR = '<span hidden data-kilit-bitir></span>';

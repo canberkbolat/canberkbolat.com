@@ -8,9 +8,8 @@ import { webcrypto as crypto } from 'node:crypto';
 const DIST = 'dist';
 const ITER = 250000;
 const sifre = (process.env.KURS_SIFRE || '').trim();
-// GEÇİCİ: true iken şifre sorulmaz, "Sayfayı aç" her durumda sayfayı açar (içerik şifrelenmeden yayınlanır).
-// HTTPS sertifikası gelince false yapılacak.
-const GECICI_SIFRESIZ = true;
+// true iken şifre sorulmaz, "Sayfayı aç" her durumda sayfayı açar (içerik şifrelenmeden yayınlanır).
+const GECICI_SIFRESIZ = false;
 
 const BASLA = '<span hidden data-kilit-basla></span>';
 const BITIR = '<span hidden data-kilit-bitir></span>';

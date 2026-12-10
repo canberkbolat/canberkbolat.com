@@ -2077,7 +2077,7 @@ IndexError: list index out of range
 
 Python dilindeki ön tanımlı hataların tam listesini ve hangi durumlarda yayınlandıklarını [resmi Python dökümanlarından](https://docs.python.org/3/library/exceptions.html) okuyabilirsiniz.
 
-## TUPLE YAPILARI
+## Tuple Yapıları
 
 TUPLE'a şimdilik değiştirilemeyen listeler diyelim. Daha sonra daha ayrıntılı ele alacağız.
 

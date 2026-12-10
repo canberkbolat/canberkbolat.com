@@ -22,7 +22,13 @@ const Baslik = kutu ? 'h2' : 'h3';
     <ul class="file-list">
       {dosyalar.map((d) => (
         <li>
-          <a href={d.url} download>
+          {/* PDF'ler tarayıcının önizlemesinde yeni sekmede açılır; diğer dosyalar indirilir. */}
+          <a
+            href={d.url}
+            download={d.tur === 'PDF' ? undefined : true}
+            target={d.tur === 'PDF' ? '_blank' : undefined}
+            rel={d.tur === 'PDF' ? 'noopener' : undefined}
+          >
             <span class="file-name">{d.ad}</span>
             <span class="file-meta">{d.tur}, {d.boyut}</span>
           </a>

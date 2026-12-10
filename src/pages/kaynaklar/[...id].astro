@@ -1,0 +1,58 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { kaynaklariGetir, TUR_ADI, tarihYaz, youtubeGom } from '../../lib/kaynaklar';
+
+export async function getStaticPaths() {
+  const kaynaklar = await kaynaklariGetir();
+  return kaynaklar.map((k) => ({ params: { id: k.id }, props: { kaynak: k } }));
+}
+
+const { kaynak } = Astro.props;
+const { data } = kaynak;
+const { Content, headings } = await render(kaynak);
+const icindekiler = headings.filter((h) => h.depth === 2);
+const video = data.video ? youtubeGom(data.video) : null;
+---
+<Base title={data.baslik} description={data.ozet}>
+  <section class="band">
+    <div class="wrap">
+      <div>
+        <nav class="crumbs" aria-label="Konum">
+          <a href="/">Ana sayfa</a><span class="sep">/</span><a href="/kaynaklar/">Kaynaklar</a><span class="sep">/</span>{data.baslik}
+        </nav>
+        <h1>{data.baslik}</h1>
+        <dl class="facts-line">
+          <div><dt>Tür</dt><dd>{TUR_ADI[data.tur]}</dd></div>
+          {data.yazarlar && <div><dt>Hazırlayanlar</dt><dd>{data.yazarlar.join(', ')}</dd></div>}
+          <div><dt>Tarih</dt><dd>{tarihYaz(data.tarih)}</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <div class={`wrap page-body${icindekiler.length > 2 ? '' : ' tek-sutun'}`}>
+    <article class="yazi">
+      {video && (
+        <div class="video-kutu">
+          <iframe src={video} title={data.baslik} loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      )}
+      {data.dosya && (
+        <p><a class="btn btn-dark" href={data.dosya} download>Dokümanı indir</a></p>
+      )}
+      <Content />
+    </article>
+
+    {icindekiler.length > 2 && (
+      <aside>
+        <nav class="aside-block icindekiler" aria-label="İçindekiler">
+          <h2>İçindekiler</h2>
+          <ol>
+            {icindekiler.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ol>
+        </nav>
+      </aside>
+    )}
+  </div>
+</Base>

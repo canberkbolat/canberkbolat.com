@@ -67,6 +67,63 @@ Dear students, ...
 
 `son_teslim` isteğe bağlıdır. En yüksek sıra numaralı ödev en üstte görünür.
 
+## Kaynak eklemek (yazı, doküman, video)
+
+Kaynaklar sayfasında herkese açık paylaşımlar listelenir. En yenileri ana sayfada da görünür.
+GitHub'da `src/content/kaynaklar/` klasörüne girip **Add file → Create new file** ile yeni bir `.md` dosyası oluştur.
+Dosya adı sayfanın adresi olur: `ornek-yazi.md` → `canberkbolat.com/kaynaklar/ornek-yazi/`.
+
+**Yazı:**
+
+```md
+---
+baslik: SAP2000'de kesit tanımlama
+ozet: Listede görünecek bir-iki cümlelik açıklama.
+tur: yazi
+tarih: 2026-12-15
+etiketler: [SAP2000]
+---
+
+## İlk başlık
+
+Metin buraya. Kod için üç ters tırnak kullan:
+
+```python
+print("merhaba")
+```
+```
+
+**Doküman (PDF):** PDF'i `public/kaynaklar/` klasörüne yükle, sonra:
+
+```md
+---
+baslik: Betonarme formül kâğıdı
+ozet: Sınavda kullanılabilecek formüller.
+tur: dokuman
+tarih: 2026-12-15
+dosya: /kaynaklar/formul-kagidi.pdf
+---
+
+İsteğe bağlı açıklama metni.
+```
+
+**Video (YouTube):**
+
+```md
+---
+baslik: SAP2000'e giriş videosu
+ozet: Programın arayüzü ve ilk model.
+tur: video
+tarih: 2026-12-15
+video: https://www.youtube.com/watch?v=XXXXXXXXXXX
+---
+
+İsteğe bağlı açıklama metni.
+```
+
+İsteğe bağlı alanlar: `yazarlar` (liste), `etiketler` (liste), `taslak: true` (sitede gösterme).
+Yazıda üç veya daha fazla `##` başlığı varsa sağda otomatik İçindekiler çıkar.
+
 ## İletişim bilgileri
 
 Ad, kurum ve iletişim bağlantıları `src/data/iletisim.ts` dosyasında. Bağlantılar sitenin alt bilgisinde (siyah şerit) görünür.

@@ -41,6 +41,7 @@ const FORM = `
       <input id="kilit-sifre" name="sifre" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required />
       <button type="submit">Sayfayı aç</button>
     </div>
+    <label class="kilit-hatirla"><input type="checkbox" name="hatirla" /> Şifreyi hatırla</label>
     <p class="kilit-hata" role="alert" hidden></p>
   </form>
 </div>`;
@@ -78,17 +79,22 @@ const COZUCU = `
     const veri = JSON.parse(veriEl.textContent);
     const form = kutu.querySelector('.kilit-form');
     const hata = kutu.querySelector('.kilit-hata');
-    const girdi = kutu.querySelector('input');
+    const girdi = kutu.querySelector('#kilit-sifre');
+    const hatirlaKutu = kutu.querySelector('input[name="hatirla"]');
     const dugme = kutu.querySelector('button');
-    const ac = async (parola, hatirla) => {
+    const ac = async (parola) => {
       const html = await coz(veri, parola);
+      try {
+        if (hatirlaKutu.checked) localStorage.setItem(id, parola);
+        else localStorage.removeItem(id);
+      } catch (e) {}
       kutu.innerHTML = html;
       kutu.classList.add('acik');
-      if (hatirla) { try { localStorage.setItem(id, parola); } catch (e) {} }
     };
+    // Kayıtlı şifre varsa sadece alana yazılır; sayfa yine "Sayfayı aç" ile açılır.
     let kayitli = null;
     try { kayitli = localStorage.getItem(id); } catch (e) {}
-    if (kayitli && window.crypto && crypto.subtle) ac(kayitli, false).catch(() => { try { localStorage.removeItem(id); } catch (e) {} });
+    if (kayitli) { girdi.value = kayitli; hatirlaKutu.checked = true; }
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       hata.hidden = true;
@@ -98,7 +104,7 @@ const COZUCU = `
         hata.hidden = false; return;
       }
       dugme.disabled = true; dugme.textContent = 'Açılıyor…';
-      try { await ac(girdi.value.trim(), true); }
+      try { await ac(girdi.value.trim()); }
       catch (err) {
         hata.textContent = 'Şifre yanlış. Kursta verilen şifreyi kontrol et.';
         hata.hidden = false; dugme.disabled = false; dugme.textContent = 'Sayfayı aç';

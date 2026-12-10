@@ -69,7 +69,7 @@ Dear students, ...
 
 ## İletişim bilgileri
 
-Ad, kurum ve iletişim bağlantıları `src/data/iletisim.ts` dosyasında. Bağlantılar sitenin alt bilgisinde ve ana sayfadaki İletişim bölümünde görünür.
+Ad, kurum ve iletişim bağlantıları `src/data/iletisim.ts` dosyasında. Bağlantılar sitenin alt bilgisinde (siyah şerit) görünür.
 LinkedIn, ORCID ya da akademik sayfa eklemek için dosyadaki örnek satırın başındaki `//` işaretlerini kaldırıp adresi yaz.
 
 ## Kurs sayfası şifresi

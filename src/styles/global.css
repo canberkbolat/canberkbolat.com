@@ -77,12 +77,6 @@ p { margin: 0 0 1em; }
 .footer-iletisim { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
 .footer-etiket { color: #7f93a5; margin-right: .35rem; }
 .footer-nav { align-self: flex-start; }
-
-/* ---------- İletişim (ana sayfa) ---------- */
-.iletisim-listesi li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.5rem; padding: 1.1rem 0; }
-.iletisim-etiket { color: var(--muted); font-size: .92rem; min-width: 9rem; }
-.iletisim-listesi a { color: var(--link); font-weight: 500; font-size: 1.05rem; overflow-wrap: anywhere; }
-
 /* ---------- Home ---------- */
 .home-hero { background: var(--white); border-bottom: 1px solid var(--line); overflow: hidden; }
 .home-hero .wrap {

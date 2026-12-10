@@ -1,4 +1,4 @@
-// İletişim bilgileri. Sitenin alt bilgisinde ve ana sayfadaki "İletişim" bölümünde gösterilir.
+// İletişim bilgileri. Sitenin alt bilgisinde (siyah şerit) gösterilir.
 // Yeni bağlantı eklemek için aşağıdaki örnek satırlardan birinin başındaki // işaretlerini kaldır
 // ve adresi yaz. Sıralama burada yazıldığı gibidir.
 

@@ -38,7 +38,13 @@ const FORM = `
   <form class="kilit-form" novalidate>
     <label for="kilit-sifre">Şifre</label>
     <div class="kilit-satir">
-      <input id="kilit-sifre" name="sifre" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required />
+      <div class="kilit-girdi">
+        <input id="kilit-sifre" name="sifre" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required />
+        <button type="button" class="kilit-goster" aria-label="Şifreyi göster (basılı tut)" title="Şifreyi görmek için basılı tut">
+          <svg class="goz-acik" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <svg class="goz-kapali" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        </button>
+      </div>
       <button type="submit">Sayfayı aç</button>
     </div>
     <label class="kilit-hatirla"><input type="checkbox" name="hatirla" /> Şifreyi hatırla</label>
@@ -63,7 +69,23 @@ const COZUCU = `
     const acik = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(veri.iv) }, k, b(veri.ct));
     return new TextDecoder().decode(acik);
   }
+  // Göz düğmesi: şifre yalnızca düğme basılı tutulurken görünür.
+  function gozBagla(kutu) {
+    const goz = kutu.querySelector('.kilit-goster');
+    const alan = kutu.querySelector('#kilit-sifre');
+    if (!goz || !alan) return;
+    const goster = () => { alan.type = 'text'; goz.classList.add('basili'); };
+    const gizle = () => { alan.type = 'password'; goz.classList.remove('basili'); };
+    goz.addEventListener('pointerdown', (e) => { e.preventDefault(); goz.setPointerCapture?.(e.pointerId); goster(); });
+    ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach((t) => goz.addEventListener(t, gizle));
+    goz.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); goster(); } });
+    goz.addEventListener('keyup', gizle);
+    goz.addEventListener('contextmenu', (e) => e.preventDefault());
+    goz.addEventListener('click', (e) => e.preventDefault());
+    window.addEventListener('blur', gizle);
+  }
   kutular.forEach((kutu) => {
+    gozBagla(kutu);
     const id = 'kilit:' + kutu.dataset.kilit;
     const acikIcerik = kutu.querySelector('template[data-kilit-acik]');
     if (acikIcerik) {
@@ -81,7 +103,7 @@ const COZUCU = `
     const hata = kutu.querySelector('.kilit-hata');
     const girdi = kutu.querySelector('#kilit-sifre');
     const hatirlaKutu = kutu.querySelector('input[name="hatirla"]');
-    const dugme = kutu.querySelector('button');
+    const dugme = kutu.querySelector('button[type="submit"]');
     const ac = async (parola) => {
       const html = await coz(veri, parola);
       try {

@@ -55,7 +55,10 @@ p { margin: 0 0 1em; }
   font-stretch: 125%; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em;
   display: flex; align-items: center; gap: .65rem;
 }
-.wordmark svg { width: 22px; height: 22px; }
+.wordmark svg { width: 22px; height: 22px; flex: none; }
+.wordmark-metin { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.wordmark-ad { line-height: 1.1; }
+.wordmark-kurum { font-stretch: 100%; font-weight: 500; font-size: .76rem; letter-spacing: 0; color: var(--muted); line-height: 1.25; }
 .site-nav { display: flex; gap: .25rem; }
 .site-nav a {
   color: var(--steel); text-decoration: none; font-weight: 500; font-size: .97rem;
@@ -69,6 +72,16 @@ p { margin: 0 0 1em; }
 .site-footer .wrap { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1.75rem; padding-bottom: 1.75rem; flex-wrap: wrap; }
 .site-footer a { color: #dfe6ec; text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
+.footer-kimlik { display: flex; flex-direction: column; gap: .2rem; }
+.footer-kimlik strong { color: #dfe6ec; font-weight: 600; }
+.footer-iletisim { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+.footer-etiket { color: #7f93a5; margin-right: .35rem; }
+.footer-nav { align-self: flex-start; }
+
+/* ---------- İletişim (ana sayfa) ---------- */
+.iletisim-listesi li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.5rem; padding: 1.1rem 0; }
+.iletisim-etiket { color: var(--muted); font-size: .92rem; min-width: 9rem; }
+.iletisim-listesi a { color: var(--link); font-weight: 500; font-size: 1.05rem; overflow-wrap: anywhere; }
 
 /* ---------- Home ---------- */
 .home-hero { background: var(--white); border-bottom: 1px solid var(--line); overflow: hidden; }
@@ -182,6 +195,19 @@ p { margin: 0 0 1em; }
 .kilit-kapi p { color: var(--steel); font-size: .97rem; }
 .kilit-form label { display: block; font-weight: 600; font-size: .9rem; margin: 1.25rem 0 .4rem; }
 .kilit-satir { display: flex; gap: .5rem; }
+.kilit-girdi { position: relative; flex: 1; min-width: 0; display: flex; }
+.kilit-girdi input { padding-right: 2.75rem !important; }
+.kilit-satir .kilit-goster {
+  position: absolute; right: 2px; top: 2px; bottom: 2px; width: 2.5rem;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; background: transparent; color: var(--muted); cursor: pointer; border-radius: 3px; font-size: 0;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.kilit-satir .kilit-goster:hover, .kilit-satir .kilit-goster.basili { background: transparent; color: var(--ink); }
+.kilit-goster svg { width: 20px; height: 20px; pointer-events: none; }
+.kilit-goster .goz-kapali { display: none; }
+.kilit-goster.basili .goz-acik { display: none; }
+.kilit-goster.basili .goz-kapali { display: block; }
 .kilit-satir input { flex: 1; min-width: 0; font: inherit; padding: .6rem .75rem; border: 1.5px solid var(--line); border-radius: 4px; background: var(--paper); }
 .kilit-satir input:focus { border-color: var(--ink); outline: none; background: var(--white); }
 .kilit-satir button { font: inherit; font-weight: 600; font-size: .93rem; padding: .6rem 1.1rem; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--white); cursor: pointer; }
@@ -211,4 +237,7 @@ p { margin: 0 0 1em; }
   .ann .month { display: inline; margin-left: .35rem; }
   .ann.important::before { left: -.9rem; }
   .site-nav a { padding: .4rem .55rem; }
+  .site-header .wrap { height: auto; min-height: 68px; padding-top: .7rem; padding-bottom: .7rem; gap: .75rem; }
+  .wordmark { font-size: .95rem; gap: .5rem; }
+  .wordmark-kurum { font-size: .68rem; }
 }

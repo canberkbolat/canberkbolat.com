@@ -67,6 +67,11 @@ Dear students, ...
 
 `son_teslim` isteğe bağlıdır. En yüksek sıra numaralı ödev en üstte görünür.
 
+## İletişim bilgileri
+
+Ad, kurum ve iletişim bağlantıları `src/data/iletisim.ts` dosyasında. Bağlantılar sitenin alt bilgisinde ve ana sayfadaki İletişim bölümünde görünür.
+LinkedIn, ORCID ya da akademik sayfa eklemek için dosyadaki örnek satırın başındaki `//` işaretlerini kaldırıp adresi yaz.
+
 ## Kurs sayfası şifresi
 
 Kurs sayfasının içeriği (duyurular ve kurs dosyaları) şifreli yayınlanır. Şifre kodda değil, GitHub'da saklanır:

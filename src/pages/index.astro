@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { ILETISIM } from '../data/iletisim';
 ---
 <Base title="Ana Sayfa">
   <div class="wrap home-lists">
@@ -30,6 +31,18 @@ import Base from '../layouts/Base.astro';
             <span class="facts">Aralık 2026</span>
           </a>
         </li>
+      </ul>
+    </section>
+
+    <section class="index-block" aria-labelledby="h-iletisim">
+      <h2 id="h-iletisim" class="index-title">İletişim</h2>
+      <ul class="rows iletisim-listesi">
+        {ILETISIM.map((b) => (
+          <li>
+            <span class="iletisim-etiket">{b.etiket}</span>
+            <a href={b.adres} rel={b.adres.startsWith('http') ? 'noopener' : undefined}>{b.metin}</a>
+          </li>
+        ))}
       </ul>
     </section>
   </div>

@@ -2,15 +2,16 @@
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/archivo/wdth-italic.css';
 import '../styles/global.css';
+import { AD, KURUM, ILETISIM } from '../data/iletisim';
 
 interface Props {
   title: string;
   description?: string;
 }
-const { title, description = 'Canberk Bolat — yapı analizi dersleri ve SAP2000 kursları' } = Astro.props;
+const { title, description = `${AD}, ${KURUM} — yapı analizi dersleri ve SAP2000 kursları` } = Astro.props;
 const path = Astro.url.pathname;
 const current = (p: string) => (path.startsWith(p) ? 'page' : undefined);
-const pageTitle = title === 'Ana Sayfa' ? 'Canberk Bolat' : `${title} | Canberk Bolat`;
+const pageTitle = title === 'Ana Sayfa' ? AD : `${title} | ${AD}`;
 ---
 <!doctype html>
 <html lang="tr">
@@ -24,11 +25,14 @@ const pageTitle = title === 'Ana Sayfa' ? 'Canberk Bolat' : `${title} | Canberk 
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a href="/" class="wordmark" aria-label="Canberk Bolat, ana sayfa">
+        <a href="/" class="wordmark" aria-label={`${AD}, ana sayfa`}>
           <svg viewBox="0 0 22 22" aria-hidden="true">
             <path d="M1 16.5 H21 M6 6.5 H16 M1 16.5 L6 6.5 L11 16.5 L16 6.5 L21 16.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
           </svg>
-          Canberk Bolat
+          <span class="wordmark-metin">
+            <span class="wordmark-ad">{AD}</span>
+            <span class="wordmark-kurum">{KURUM}</span>
+          </span>
         </a>
         <nav class="site-nav" aria-label="Ana menü">
           <a href="/dersler/" aria-current={current('/dersler')}>Dersler</a>
@@ -41,8 +45,17 @@ const pageTitle = title === 'Ana Sayfa' ? 'Canberk Bolat' : `${title} | Canberk 
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <span>© {new Date().getFullYear()} Canberk Bolat</span>
-        <span><a href="/dersler/">Dersler</a> &nbsp; <a href="/kurslar/">Kurslar</a></span>
+        <div class="footer-kimlik">
+          <strong>{AD}</strong>
+          <span>{KURUM}</span>
+          <span>© {new Date().getFullYear()}</span>
+        </div>
+        <ul class="footer-iletisim" aria-label="İletişim">
+          {ILETISIM.map((b) => (
+            <li><span class="footer-etiket">{b.etiket}</span> <a href={b.adres} rel={b.adres.startsWith('http') ? 'noopener' : undefined}>{b.metin}</a></li>
+          ))}
+        </ul>
+        <nav class="footer-nav" aria-label="Alt menü"><a href="/dersler/">Dersler</a> &nbsp; <a href="/kurslar/">Kurslar</a></nav>
       </div>
     </footer>
   </body>

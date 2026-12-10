@@ -9,6 +9,12 @@ yazarlar:
 etiketler: [Python, NumPy, Ders notu]
 ---
 
+<div class="not-kutu">
+
+**Not:** Bu yazı, Prof. Dr. Hakan Ahmet NEFESLİOĞLU tarafından yürütülen *Yer Bilimleri için Python ile Veri Bilimine Giriş* dersi kapsamında alınan notların derlenmesiyle oluşturulmuştur.
+
+</div>
+
 ## Değerler ve Tipleri
 
 Python'da veri tipleri bir karakter, bir tamsayı veya bir cümle olabilir.

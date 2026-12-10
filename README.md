@@ -67,11 +67,11 @@ Dear students, ...
 
 `son_teslim` isteğe bağlıdır. En yüksek sıra numaralı ödev en üstte görünür.
 
-## Kaynak eklemek (yazı, doküman, video)
+## Paylaşım eklemek (yazı, doküman, video)
 
-Kaynaklar sayfasında herkese açık paylaşımlar listelenir. En yenileri ana sayfada da görünür.
-GitHub'da `src/content/kaynaklar/` klasörüne girip **Add file → Create new file** ile yeni bir `.md` dosyası oluştur.
-Dosya adı sayfanın adresi olur: `ornek-yazi.md` → `canberkbolat.com/kaynaklar/ornek-yazi/`.
+Paylaşımlar sayfasında herkese açık yazılar, dokümanlar ve videolar listelenir. En yenileri ana sayfada da görünür.
+GitHub'da `src/content/paylasimlar/` klasörüne girip **Add file → Create new file** ile yeni bir `.md` dosyası oluştur.
+Dosya adı sayfanın adresi olur: `ornek-yazi.md` → `canberkbolat.com/paylasimlar/ornek-yazi/`.
 
 **Yazı:**
 
@@ -93,7 +93,7 @@ print("merhaba")
 ```
 ~~~
 
-**Doküman (PDF):** PDF'i `public/kaynaklar/` klasörüne yükle, sonra:
+**Doküman (PDF):** PDF'i `public/paylasimlar/` klasörüne yükle, sonra:
 
 ```md
 ---
@@ -101,7 +101,7 @@ baslik: Betonarme formül kâğıdı
 ozet: Sınavda kullanılabilecek formüller.
 tur: dokuman
 tarih: 2026-12-15
-dosya: /kaynaklar/formul-kagidi.pdf
+dosya: /paylasimlar/formul-kagidi.pdf
 ---
 
 İsteğe bağlı açıklama metni.

@@ -3,8 +3,8 @@ import { getCollection } from 'astro:content';
 export const TUR_ADI = { yazi: 'Yazı', dokuman: 'Doküman', video: 'Video' } as const;
 export const TUR_COGUL = { yazi: 'Yazılar', dokuman: 'Dokümanlar', video: 'Videolar' } as const;
 
-export async function kaynaklariGetir() {
-  const hepsi = await getCollection('kaynaklar', ({ data }) => !data.taslak);
+export async function paylasimlariGetir() {
+  const hepsi = await getCollection('paylasimlar', ({ data }) => !data.taslak);
   return hepsi.sort((a, b) => b.data.tarih.getTime() - a.data.tarih.getTime());
 }
 

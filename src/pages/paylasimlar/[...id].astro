@@ -1,16 +1,16 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { kaynaklariGetir, TUR_ADI, tarihYaz, youtubeGom } from '../../lib/kaynaklar';
+import { paylasimlariGetir, TUR_ADI, youtubeGom } from '../../lib/paylasimlar';
 
 export async function getStaticPaths() {
-  const kaynaklar = await kaynaklariGetir();
-  return kaynaklar.map((k) => ({ params: { id: k.id }, props: { kaynak: k } }));
+  const paylasimlar = await paylasimlariGetir();
+  return paylasimlar.map((k) => ({ params: { id: k.id }, props: { paylasim: k } }));
 }
 
-const { kaynak } = Astro.props;
-const { data } = kaynak;
-const { Content, headings } = await render(kaynak);
+const { paylasim } = Astro.props;
+const { data } = paylasim;
+const { Content, headings } = await render(paylasim);
 const icindekiler = headings.filter((h) => h.depth === 2);
 const video = data.video ? youtubeGom(data.video) : null;
 ---
@@ -19,13 +19,12 @@ const video = data.video ? youtubeGom(data.video) : null;
     <div class="wrap">
       <div>
         <nav class="crumbs" aria-label="Konum">
-          <a href="/">Ana sayfa</a><span class="sep">/</span><a href="/kaynaklar/">Kaynaklar</a><span class="sep">/</span>{data.baslik}
+          <a href="/">Ana sayfa</a><span class="sep">/</span><a href="/paylasimlar/">Paylaşımlar</a><span class="sep">/</span>{data.baslik}
         </nav>
         <h1>{data.baslik}</h1>
         <dl class="facts-line">
           <div><dt>Tür</dt><dd>{TUR_ADI[data.tur]}</dd></div>
           {data.yazarlar && <div><dt>Hazırlayanlar</dt><dd>{data.yazarlar.join(', ')}</dd></div>}
-          <div><dt>Tarih</dt><dd>{tarihYaz(data.tarih)}</dd></div>
         </dl>
       </div>
     </div>

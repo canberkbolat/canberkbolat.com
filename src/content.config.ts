@@ -23,9 +23,9 @@ const odevler = defineCollection({
   }),
 });
 
-// Kaynaklar: src/content/kaynaklar/<dosya>.md — yazılar, ders notları, dokümanlar ve videolar.
-const kaynaklar = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/kaynaklar' }),
+// Paylaşımlar: src/content/paylasimlar/<dosya>.md — yazılar, ders notları, dokümanlar ve videolar.
+const paylasimlar = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/paylasimlar' }),
   schema: z.object({
     baslik: z.string(),
     ozet: z.string(),
@@ -34,9 +34,9 @@ const kaynaklar = defineCollection({
     yazarlar: z.array(z.string()).optional(),
     etiketler: z.array(z.string()).default([]),
     video: z.string().url().optional(),  // YouTube bağlantısı
-    dosya: z.string().optional(),        // ör. /kaynaklar/dosya.pdf (public/kaynaklar/ altına konur)
+    dosya: z.string().optional(),        // ör. /paylasimlar/dosya.pdf (public/paylasimlar/ altına konur)
     taslak: z.boolean().default(false),  // true ise sitede görünmez
   }),
 });
 
-export const collections = { duyurular, odevler, kaynaklar };
+export const collections = { duyurular, odevler, paylasimlar };

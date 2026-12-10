@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { kaynaklariGetir, TUR_ADI } from '../lib/kaynaklar';
+import { paylasimlariGetir, TUR_ADI } from '../lib/paylasimlar';
 
-const kaynaklar = (await kaynaklariGetir()).slice(0, 4);
+const paylasimlar = (await paylasimlariGetir()).slice(0, 4);
 ---
 <Base title="Ana Sayfa">
   <div class="wrap home-lists">
@@ -36,13 +36,13 @@ const kaynaklar = (await kaynaklariGetir()).slice(0, 4);
       </ul>
     </section>
 
-    {kaynaklar.length > 0 && (
-      <section class="index-block" aria-labelledby="h-kaynaklar">
-        <h2 id="h-kaynaklar" class="index-title">Kaynaklar</h2>
+    {paylasimlar.length > 0 && (
+      <section class="index-block" aria-labelledby="h-paylasimlar">
+        <h2 id="h-paylasimlar" class="index-title">Paylaşımlar</h2>
         <ul class="rows">
-          {kaynaklar.map((k) => (
+          {paylasimlar.map((k) => (
             <li>
-              <a class="row" href={`/kaynaklar/${k.id}/`}>
+              <a class="row" href={`/paylasimlar/${k.id}/`}>
                 <div>
                   <h3>{k.data.baslik}</h3>
                   <p>{k.data.ozet}</p>
@@ -52,7 +52,7 @@ const kaynaklar = (await kaynaklariGetir()).slice(0, 4);
             </li>
           ))}
         </ul>
-        <p class="tumunu-gor"><a href="/kaynaklar/">Tüm kaynaklar →</a></p>
+        <p class="tumunu-gor"><a href="/paylasimlar/">Tüm paylaşımlar →</a></p>
       </section>
     )}
   </div>

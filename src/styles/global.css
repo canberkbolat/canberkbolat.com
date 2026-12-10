@@ -237,7 +237,7 @@ p { margin: 0 0 1em; }
   .wordmark-kurum { font-size: .68rem; }
 }
 
-/* ---------- Kaynaklar ---------- */
+/* ---------- Paylaşımlar ---------- */
 .tumunu-gor { margin: 1rem 0 0; font-weight: 500; }
 .tumunu-gor a { color: var(--link); text-decoration: none; }
 .tumunu-gor a:hover { text-decoration: underline; }
@@ -263,7 +263,7 @@ p { margin: 0 0 1em; }
 .yazi p, .yazi ul, .yazi ol { margin: 0 0 1em; }
 .yazi a { color: var(--link); }
 .yazi :not(pre) > code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .88em; background: var(--concrete); padding: .1em .35em; border-radius: 3px; color: var(--ink); }
-.yazi pre { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .86rem; line-height: 1.55; padding: .9rem 1.1rem; border-radius: 4px; overflow-x: auto; margin: 0 0 1.25rem; tab-size: 4; }
+.yazi pre { border: 1px solid var(--line); font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .86rem; line-height: 1.55; padding: .9rem 1.1rem; border-radius: 4px; overflow-x: auto; margin: 0 0 1.25rem; tab-size: 4; }
 .yazi pre code { font-family: inherit; }
 .yazi blockquote { margin: 0 0 1.25rem; padding: .75rem 1rem; border-left: 4px solid var(--line); background: var(--white); color: var(--steel); }
 .yazi blockquote p:last-child { margin-bottom: 0; }

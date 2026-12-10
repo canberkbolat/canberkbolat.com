@@ -1,16 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { kaynaklariGetir, TUR_ADI, TUR_COGUL, tarihYaz } from '../../lib/kaynaklar';
+import { paylasimlariGetir, TUR_ADI, TUR_COGUL, tarihYaz } from '../../lib/paylasimlar';
 
-const kaynaklar = await kaynaklariGetir();
-const turler = [...new Set(kaynaklar.map((k) => k.data.tur))];
+const paylasimlar = await paylasimlariGetir();
+const turler = [...new Set(paylasimlar.map((k) => k.data.tur))];
 ---
-<Base title="Kaynaklar" description="Dr. Canberk BOLAT — yazılar, ders notları, dokümanlar ve videolar">
+<Base title="Paylaşımlar" description="Dr. Canberk BOLAT — yazılar, ders notları, dokümanlar ve videolar">
   <section class="band">
     <div class="wrap">
       <div>
-        <nav class="crumbs" aria-label="Konum"><a href="/">Ana sayfa</a><span class="sep">/</span>Kaynaklar</nav>
-        <h1>Kaynaklar</h1>
+        <nav class="crumbs" aria-label="Konum"><a href="/">Ana sayfa</a><span class="sep">/</span>Paylaşımlar</nav>
+        <h1>Paylaşımlar</h1>
         <p class="lead">Herkesin yararlanabileceği yazılar, ders notları, dokümanlar ve videolar.</p>
       </div>
     </div>
@@ -22,13 +22,13 @@ const turler = [...new Set(kaynaklar.map((k) => k.data.tur))];
         {turler.map((t) => <button type="button" data-tur={t} aria-pressed="false">{TUR_COGUL[t]}</button>)}
       </div>
     )}
-    {kaynaklar.length === 0 ? (
-      <p class="empty-state">Henüz paylaşılan bir kaynak yok.</p>
+    {paylasimlar.length === 0 ? (
+      <p class="empty-state">Henüz bir paylaşım yok.</p>
     ) : (
-      <ul class="rows kaynak-listesi">
-        {kaynaklar.map((k) => (
+      <ul class="rows paylasim-listesi">
+        {paylasimlar.map((k) => (
           <li data-tur={k.data.tur}>
-            <a class="row" href={`/kaynaklar/${k.id}/`}>
+            <a class="row" href={`/paylasimlar/${k.id}/`}>
               <div>
                 <h3>{k.data.baslik}</h3>
                 <p>{k.data.ozet}</p>
@@ -44,7 +44,7 @@ const turler = [...new Set(kaynaklar.map((k) => k.data.tur))];
     const dugmeler = document.querySelectorAll<HTMLButtonElement>('.filtre button');
     dugmeler.forEach((d) => d.addEventListener('click', () => {
       dugmeler.forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
-      document.querySelectorAll<HTMLElement>('.kaynak-listesi li').forEach((li) => {
+      document.querySelectorAll<HTMLElement>('.paylasim-listesi li').forEach((li) => {
         li.hidden = !!d.dataset.tur && li.dataset.tur !== d.dataset.tur;
       });
     }));

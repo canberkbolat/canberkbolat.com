@@ -1,6 +1,6 @@
 ---
 baslik: Python Notları
-ozet: Değişkenler, döngüler, listeler, fonksiyonlar, dosya işlemleri, sözlükler ve NumPy'a giriş. Yer bilimleri için Python dersinde tutulan notlar.
+ozet: Değişkenler, döngüler, listeler, fonksiyonlar, dosya işlemleri, sözlükler ve NumPy'a giriş.
 tur: yazi
 tarih: 2026-12-10
 yazarlar:

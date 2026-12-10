@@ -5,7 +5,7 @@ tur: yazi
 tarih: 2026-12-10
 yazarlar:
   - Prof. Dr. Hakan Ahmet NEFESLİOĞLU
-  - Araş. Gör. Canberk BOLAT
+  - Araş. Gör. Dr. Canberk BOLAT
 etiketler: [Python, NumPy, Ders notu]
 ---
 

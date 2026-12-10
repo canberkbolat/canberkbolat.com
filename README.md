@@ -75,7 +75,7 @@ Dosya adı sayfanın adresi olur: `ornek-yazi.md` → `canberkbolat.com/kaynakla
 
 **Yazı:**
 
-```md
+~~~md
 ---
 baslik: SAP2000'de kesit tanımlama
 ozet: Listede görünecek bir-iki cümlelik açıklama.
@@ -91,7 +91,7 @@ Metin buraya. Kod için üç ters tırnak kullan:
 ```python
 print("merhaba")
 ```
-```
+~~~
 
 **Doküman (PDF):** PDF'i `public/kaynaklar/` klasörüne yükle, sonra:
 

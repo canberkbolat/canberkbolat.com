@@ -143,12 +143,8 @@ p { margin: 0 0 1em; }
 .ann.important::before { content: ''; position: absolute; left: -1.25rem; top: 1.6rem; bottom: 1.6rem; width: 4px; background: var(--signal); }
 .ann .flag { display: inline-block; font-size: .8rem; font-weight: 600; color: #7a5300; background: #fcefd2; padding: .1rem .5rem; border-radius: 3px; margin-bottom: .5rem; }
 .empty-state { padding: 1.6rem 0; color: var(--muted); }
-/* Duyuru içine gömülü PDF ve düğmeler */
-.ann .body .pdf-cerceve { margin: 1rem 0; border: 1px solid var(--line); background: var(--white); }
-.ann .body .pdf-cerceve iframe { display: block; width: 100%; aspect-ratio: 1.38 / 1; min-height: 320px; border: 0; }
-.ann .body .pdf-alt { font-size: .88rem; color: var(--muted); margin-top: -.4rem; }
+/* Duyuru içindeki düğmeler */
 .ann .body .ann-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
-.ann .body .ann-actions .btn-dark { color: var(--white); }
 
 .main-col > section + section { margin-top: 3rem; }
 

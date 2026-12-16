@@ -492,7 +492,7 @@ async function sayfaCiz(){
   const v1=p.getViewport({scale:1}),s=w/v1.width,dpr=Math.min(window.devicePixelRatio||1,2);
   const v=p.getViewport({scale:s*dpr});
   const cv=document.createElement('canvas');cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);
-  await p.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(no!==ciziliyor)return;
+  await p.render({canvasContext:cv.getContext('2d'),viewport:v,annotationMode:pdfjs.AnnotationMode.DISABLE}).promise;if(no!==ciziliyor)return;
   const kag=document.createElement('div');kag.className='kag';kag.style.width=w+'px';kag.appendChild(cv);
   let ilk=null;
   if(yp.vurgu&&yp.vurgu.p===yp.sayfa){for(const r of yp.vurgu.r){const k=w/yp.vurgu.w,el=document.createElement('div');el.className='vurgu';

@@ -26,6 +26,39 @@ button{font:inherit;cursor:pointer}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 1.5rem}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* ---------- Kilitli alan ---------- */
+.kilit:not(.acik) { padding: 3rem 1.25rem 5rem; }
+.kilit-kapi { max-width: 440px; margin: 0 auto; background: var(--white); border: 1px solid var(--line); border-top: 4px solid var(--ink); padding: 2rem 2rem 1.75rem; }
+.kilit-ikon { width: 28px; height: 28px; color: var(--steel); margin-bottom: 1rem; }
+.kilit-kapi h2 { font-size: 1.3rem; margin-bottom: .5rem; }
+.kilit-kapi p { color: var(--steel); font-size: .97rem; }
+.kilit-form label { display: block; font-weight: 600; font-size: .9rem; margin: 1.25rem 0 .4rem; }
+.kilit-satir { display: flex; gap: .5rem; }
+.kilit-girdi { position: relative; flex: 1; min-width: 0; display: flex; }
+.kilit-girdi input { padding-right: 2.75rem !important; }
+.kilit-satir .kilit-goster {
+  position: absolute; right: 2px; top: 2px; bottom: 2px; width: 2.5rem;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; background: transparent; color: var(--muted); cursor: pointer; border-radius: 3px; font-size: 0;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.kilit-satir .kilit-goster:hover, .kilit-satir .kilit-goster.basili { background: transparent; color: var(--ink); }
+.kilit-goster svg { width: 20px; height: 20px; pointer-events: none; }
+.kilit-goster .goz-kapali { display: none; }
+.kilit-goster.basili .goz-acik { display: none; }
+.kilit-goster.basili .goz-kapali { display: block; }
+.kilit-satir input { flex: 1; min-width: 0; font: inherit; padding: .6rem .75rem; border: 1.5px solid var(--line); border-radius: 4px; background: var(--paper); }
+.kilit-satir input:focus { border-color: var(--ink); outline: none; background: var(--white); }
+.kilit-satir button { font: inherit; font-weight: 600; font-size: .93rem; padding: .6rem 1.1rem; border-radius: 4px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--white); cursor: pointer; }
+.kilit-satir button:hover { background: var(--steel); border-color: var(--steel); }
+.kilit-satir button:disabled { opacity: .7; cursor: wait; }
+.kilit-form .kilit-hatirla { display: inline-flex; align-items: center; gap: .45rem; font-weight: 500; color: var(--steel); margin: .75rem 0 0; cursor: pointer; }
+.kilit-hatirla input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.kilit-hata { color: #a3261b; font-size: .9rem; font-weight: 500; margin: .75rem 0 0; }
+@media (max-width: 560px) { .kilit-kapi { padding: 1.5rem 1.25rem; } .kilit-satir { flex-direction: column; } }
+
+</style>
 </head>
 <body>
 
@@ -95,6 +128,8 @@ button{font:inherit;cursor:pointer}
 .konu+.konu{margin-top:3rem}
 .konu>h3{font-size:1.35rem;font-weight:650;margin-bottom:1rem}
 </style>
+<div class="kilit" data-kilit="imo-2026-aralik-sap2000">
+<span hidden data-kilit-basla></span>
 <div class="wrap dn">
  <nav class="dn-nav" aria-label="Dersler">
   <details id="dnd" open>
@@ -191,6 +226,8 @@ button{font:inherit;cursor:pointer}
 
  </div>
 </div>
+<span hidden data-kilit-bitir></span>
+</div>
 </main>
 
 <style>
@@ -212,6 +249,7 @@ button{font:inherit;cursor:pointer}
 
 <script>
 {
+function baslat(){
 /* ---------- ders menüsü: sayfadaki <section class="ders"> bloklarından oluşur ---------- */
 const dersler=[...document.querySelectorAll('section.ders')];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -294,6 +332,12 @@ ciz();
 /* ---------- kesit şeması: kiriş / kolon ---------- */
 const ks=k=>{for(const j of ['kiris','kolon']){document.getElementById('ks-'+j).setAttribute('aria-pressed',j===k);document.getElementById('gt-'+j).style.display=j===k?'':'none';}};
 for(const k of ['kiris','kolon'])document.getElementById('ks-'+k).addEventListener('click',()=>ks(k));
+}
+/* İçerik şifreli yayınlanır; kursiyer şifreyi girince yerleşir ve şekiller o zaman çizilir. */
+let basladi=false;
+const dene=()=>{if(!basladi&&document.querySelector('section.ders')){basladi=true;baslat();}};
+dene();
+if(!basladi){const kutu=document.querySelector('[data-kilit]');if(kutu){const gozcu=new MutationObserver(()=>{dene();if(basladi)gozcu.disconnect();});gozcu.observe(kutu,{childList:true,subtree:true});}}
 }
 </script>
 </body>

@@ -34,7 +34,7 @@ const FORM = `
 <div class="kilit-kapi">
   <svg class="kilit-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
   <h2>Bu sayfa kursiyerlere özel</h2>
-  <p>Duyuruları ve kurs dosyalarını görmek için kursta verilen şifreyi gir.</p>
+  <p>Bu içeriği görmek için kursta verilen şifreyi gir.</p>
   <form class="kilit-form" novalidate>
     <label for="kilit-sifre">Şifre</label>
     <div class="kilit-satir">

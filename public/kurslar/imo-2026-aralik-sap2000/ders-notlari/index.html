@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ders notları – İMO 2026 Aralık SAP2000 Kursu | Dr. Canberk BOLAT</title>
-<meta name="description" content="İMO 2026 Aralık SAP2000 Kursu ders notları: SAP2000 lokal eksen yön kabulleri ve kesit boyutları.">
+<meta name="description" content="İMO 2026 Aralık SAP2000 Kursu ders notları: lokal eksen yön kabulleri, kesit boyutları ve beton malzeme değerlerinin yönetmelikteki karşılıkları.">
 <meta name="claude:search" content="SAP2000 kursunun ders notları sayfası. Soldaki listeden dersler arasında geçilir; Ders 2 lokal eksen yön kabullerini döndürülebilir 3B görüntüleyici ve kesit boyutları şemasıyla anlatır. Sitenin beyaz-kâğıt zemini, koyu lacivert şeridi ve Archivo yazı tipiyle tasarlanmış ders notu sayfası.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
@@ -108,6 +108,7 @@ button{font:inherit;cursor:pointer}
 </section>
 
 <style>
+.wrap{max-width:1440px}
 .dn{display:grid;grid-template-columns:240px minmax(0,1fr);gap:3rem;padding-top:2.25rem;padding-bottom:5rem;align-items:start}
 .dn-nav{position:sticky;top:1.25rem;background:var(--white);border:1px solid var(--line);border-top:4px solid var(--ink);padding:1.1rem 1.2rem 1.2rem}
 .dn-nav h2{font-size:1.05rem;margin-bottom:.8rem}
@@ -223,6 +224,109 @@ button{font:inherit;cursor:pointer}
  </div>
 </section>
 <!-- ============ /DERS 2 ============ -->
+<!-- ============ DERS 3 ============ -->
+<style>
+.mz{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:1.5rem;align-items:start}
+@media(max-width:1180px){.mz{grid-template-columns:minmax(0,1fr)}}
+.mz-ipucu{font-size:.95rem;color:var(--steel);margin:0 0 1rem;max-width:70ch}
+/* SAP2000 penceresi */
+.dlg{background:#f0f0f0;border:1px solid #9aa3ab;box-shadow:0 2px 10px rgba(14,26,38,.12);font:13px/1.3 "Segoe UI",Tahoma,Arial,sans-serif;color:#000;max-width:420px}
+.dlg-bas{background:#fff;border-bottom:1px solid #d6d6d6;padding:7px 10px;font-size:12px;display:flex;justify-content:space-between}
+.dlg-bas span:last-child{color:#666;letter-spacing:6px}
+.dlg-ic{padding:8px 10px 12px}
+.dlg-ust{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px}
+.gb{border:1px solid #d5d5d5;border-radius:2px;padding:12px 6px 6px;margin-top:9px;position:relative}
+.gb>legend,.gb>.gbt{position:absolute;top:-8px;left:6px;background:#f0f0f0;padding:0 3px;color:#0645ad;font-size:12.5px}
+.sat{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:6px;width:100%;padding:3px 4px;border-radius:2px;cursor:pointer}
+.sat.genis{grid-template-columns:minmax(0,1fr) 90px}
+.sat .kt{min-height:21px;border:1px solid #7a7a7a;background:#fff;padding:2px 4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.sat .kt.gri{background:#f0f0f0;border-color:#cfcfcf;color:#6d6d6d}
+.sat .kt.sec{display:flex;justify-content:space-between;align-items:center}
+.sat:hover{background:#e5f1fb}
+.sat:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+.sat[aria-pressed=true]{background:#fff3cf;box-shadow:inset 3px 0 0 var(--signal)}
+.sat[aria-pressed=true] .kt{border-color:#b07800}
+.sat.birim{grid-template-columns:minmax(0,1fr)}
+.sat.kutu{grid-template-columns:16px minmax(0,1fr)}
+.sat.kutu i{width:13px;height:13px;border:1px solid #333;background:#fff}
+.sat.pasif{color:#8a8a8a}
+/* yönetmelik paneli */
+.yp{background:var(--white);border:1px solid var(--line);border-top:4px solid var(--ink);position:sticky;top:1rem;display:flex;flex-direction:column;max-height:calc(100vh - 2rem);min-height:520px}
+.yp-ust{padding:.9rem 1rem .8rem;border-bottom:1px solid var(--concrete)}
+.yp-alan{font-size:.82rem;font-weight:600;color:var(--muted)}
+.yp-ust h4{margin:.1rem 0 .55rem;font-size:1.1rem;font-stretch:var(--wide)}
+.yp-ref{display:flex;flex-wrap:wrap;gap:.4rem}
+.yp-ref button{border:1.5px solid var(--ink);background:var(--white);color:var(--ink);font-weight:600;font-size:.85rem;padding:0 .7rem;min-height:34px;border-radius:4px}
+.yp-ref button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.yp-not{font-size:.93rem;color:var(--steel);margin:.6rem 0 0}
+.yp-not b{color:var(--ink)}
+.yp-arac{display:flex;align-items:center;gap:.5rem;padding:.45rem .75rem;border-bottom:1px solid var(--concrete);font-size:.85rem;color:var(--muted)}
+.yp-arac button{border:1px solid var(--line);background:var(--paper);min-width:34px;min-height:32px;border-radius:4px;color:var(--ink);font-weight:700}
+.yp-arac button:disabled{opacity:.4;cursor:default}
+.yp-arac a{margin-left:auto;font-weight:600}
+.yp-sayfa{position:relative;overflow:auto;flex:1;background:#e7eaed;padding:10px}
+.yp-sayfa .kag{position:relative;margin:0 auto;flex:none;box-shadow:0 1px 6px rgba(0,0,0,.18);background:#fff}
+.yp-sayfa canvas{display:block;width:100%;height:auto}
+.yp-sayfa .vurgu{position:absolute;border:2.5px solid var(--signal);background:rgba(232,163,23,.12);border-radius:2px;pointer-events:none}
+.yp-bos{padding:2rem 1.25rem;color:var(--muted);font-size:.95rem}
+@media(max-width:1180px){.yp{position:static;max-height:none}.yp-sayfa{max-height:80vh}}
+</style>
+<section class="ders" id="ders-3" data-no="Ders 3" data-baslik="Malzeme tanımı ve yönetmelik değerleri">
+ <div class="ders-ust">Ders 3</div>
+ <h2>Malzeme tanımı ve yönetmelik değerleri</h2>
+
+ <div class="konu">
+  <h3>Beton malzemesi: Define › Materials</h3>
+  <p class="mz-ipucu">Penceredeki bir değere tıklayın; yandaki panelde o değerin alındığı yönetmelik maddesi açılır ve sayfada işaretlenir.</p>
+  <div class="mz">
+   <div class="dlg" role="group" aria-label="SAP2000 Material Property Data penceresi">
+    <div class="dlg-bas"><span>Material Property Data</span><span aria-hidden="true">–▢✕</span></div>
+    <div class="dlg-ic">
+     <div class="dlg-ust">
+      <div class="gb"><span class="gbt">Weight and Mass</span>
+       <button class="sat genis" data-k="w"><span>Weight per Unit Volume</span><span class="kt">24.9926</span></button>
+       <button class="sat genis" data-k="m"><span>Mass per Unit Volume</span><span class="kt gri">2.5485</span></button>
+      </div>
+      <div class="gb"><span class="gbt">Units</span>
+       <button class="sat birim" data-k="u"><span class="kt sec">KN, m, C <span aria-hidden="true">⌄</span></span></button>
+      </div>
+     </div>
+     <div class="gb"><span class="gbt">Isotropic Property Data</span>
+      <button class="sat" data-k="E"><span>Modulus Of Elasticity, E</span><span class="kt">33000000.</span></button>
+      <button class="sat" data-k="nu"><span>Poisson, U</span><span class="kt">0.2</span></button>
+      <button class="sat" data-k="a"><span>Coefficient Of Thermal Expansion, A</span><span class="kt">1.000E-05</span></button>
+      <button class="sat" data-k="G"><span>Shear Modulus, G</span><span class="kt gri">13750000.</span></button>
+     </div>
+     <div class="gb"><span class="gbt">Other Properties For Concrete Materials</span>
+      <button class="sat" data-k="fc"><span>Specified Concrete Compressive Strength, fc</span><span class="kt">30000.</span></button>
+      <button class="sat" data-k="fce"><span>Expected Concrete Compressive Strength</span><span class="kt">30000.</span></button>
+      <button class="sat kutu" data-k="lw"><i aria-hidden="true"></i><span>Lightweight Concrete</span></button>
+      <button class="sat pasif" data-k="lw" tabindex="-1"><span>Shear Strength Reduction Factor</span><span class="kt gri"></span></button>
+     </div>
+    </div>
+   </div>
+
+   <aside class="yp" aria-live="polite">
+    <div class="yp-ust">
+     <div class="yp-alan" id="yp-alan"></div>
+     <h4 id="yp-baslik"></h4>
+     <div class="yp-ref" id="yp-ref" role="group" aria-label="İlgili maddeler"></div>
+     <p class="yp-not" id="yp-not"></p>
+    </div>
+    <div class="yp-arac" id="yp-arac">
+     <button id="yp-onc" aria-label="Önceki sayfa">‹</button>
+     <span id="yp-sno">–</span>
+     <button id="yp-snr" aria-label="Sonraki sayfa">›</button>
+     <button id="yp-uz" aria-label="Uzaklaştır">−</button>
+     <button id="yp-yk" aria-label="Yakınlaştır">+</button>
+     <a id="yp-ac" href="#" target="_blank" rel="noopener">PDF'i aç</a>
+    </div>
+    <div class="yp-sayfa" id="yp-sayfa"><div class="yp-bos">Yönetmelik yükleniyor…</div></div>
+   </aside>
+  </div>
+ </div>
+</section>
+<!-- ============ /DERS 3 ============ -->
 
  </div>
 </div>
@@ -332,6 +436,103 @@ ciz();
 /* ---------- kesit şeması: kiriş / kolon ---------- */
 const ks=k=>{for(const j of ['kiris','kolon']){document.getElementById('ks-'+j).setAttribute('aria-pressed',j===k);document.getElementById('gt-'+j).style.display=j===k?'':'none';}};
 for(const k of ['kiris','kolon'])document.getElementById('ks-'+k).addEventListener('click',()=>ks(k));
+/* ---------- Ders 3: malzeme penceresi ve yönetmelik paneli ---------- */
+{
+const YD='/yonetmelikler/imo-2026-aralik-sap2000/';
+const AD={'TS_500.pdf':'TS 500','TS_498.pdf':'TS 498','TS_ISO_9194.pdf':'TS ISO 9194','TBDY-2018.pdf':'TBDY 2018','TS_EN_206-1.pdf':'TS EN 206-1'};
+/* Sayfa numaraları PDF dosyasının sayfa sırasıdır; r: vurgulanacak alanlar (PDF noktası, sol üst köşe başlangıçlı). */
+const BOLGE={"iso9194_beton":{"r":[[65.2,426.1,554.8,489.2]],"w":595.0,"h":842.0,"f":"TS_ISO_9194.pdf","p":8},"iso9194_not2":{"r":[[66.9,102.6,531.2,142.8]],"w":595.0,"h":842.0,"f":"TS_ISO_9194.pdf","p":11},"ts498_13":{"r":[[52.7,184.1,545.5,224.3]],"w":595.0,"h":842.0,"f":"TS_498.pdf","p":6},"ts500_331":{"r":[[52.6,376.5,545.4,485.7]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":20},"ts500_c32":{"r":[[52.6,491.5,545.4,682.3]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":20},"ts500_3331":{"r":[[52.7,177.9,545.4,294.8]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3332":{"r":[[52.7,312.0,545.4,340.7]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3333":{"r":[[52.7,346.4,545.4,398.2]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3334":{"r":[[52.7,404.0,545.4,433.5]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"tbdy_7251":{"r":[[66.9,570.6,531.4,606.8]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":133},"tbdy_t51":{"r":[[62.9,66.0,535.4,135.9],[62.9,264.2,535.4,405.8]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":97},"en206_318":{"r":[[66.9,393.6,531.3,470.7]],"w":595.0,"h":842.0,"f":"TS_EN_206-1.pdf","p":12}};
+/* Penceredeki her alan: hangi maddelere gider, panelde ne yazar. Metinler ders anlatımına göre değiştirilebilir. */
+const ALAN={
+ w:{ad:'Weight per Unit Volume',b:'Birim hacim ağırlığı',ref:[
+   ['ts498_13','TS 498 · 1.3','TS 498, beton yüklerinin hesap değerleri için TS ISO 9194\'e yönlendirir.'],
+   ['iso9194_beton','TS ISO 9194 · Beton','Normal agregalı beton: <b>2300–2500 kg/m³</b>.'],
+   ['iso9194_not2','TS ISO 9194 · Not 2','Betonarme betonda (donatı oranı ≤ %1,25) yoğunluk <b>100 kg/m³ artırılır</b>. Yaklaşık 2500 kg/m³ × 9,81 ≈ 24,5 kN/m³; uygulamada genellikle <b>25 kN/m³</b> alınır.']]},
+ m:{ad:'Mass per Unit Volume',b:'Birim hacim kütlesi',ref:[],not:'Yönetmelikten alınmaz. SAP2000 bu değeri birim hacim ağırlığından kendisi hesaplar: <b>24,9926 / 9,80665 = 2,5485 t/m³</b>. Alan gri olduğu için değiştirilemez.'},
+ u:{ad:'Units',b:'Birimler',ref:[],not:'Yönetmelikle ilgisi yoktur, ama değerlerin hangi birimde yazıldığını belirler. <b>kN, m, °C</b> seçiliyken gerilmeler kN/m² olur: 30 MPa = <b>30 000 kN/m²</b>.'},
+ E:{ad:'Modulus Of Elasticity, E',b:'Elastisite modülü',ref:[
+   ['ts500_3331','TS 500 · 3.3.3.1','Denklem 3.2: <b>E<sub>c</sub> = 3250 √f<sub>ck</sub> + 14 000 MPa</b>. C30 için 3250·√30 + 14 000 ≈ <b>31 800 MPa</b>. Penceredeki değer 33 000 MPa.'],
+   ['ts500_c32','TS 500 · Çizelge 3.2','C30 için çizelgedeki değer <b>32 000 MPa = 32 000 000 kN/m²</b>.']]},
+ nu:{ad:'Poisson, U',b:'Poisson oranı',ref:[
+   ['ts500_3332','TS 500 · 3.3.3.2','Beton Poisson oranı <b>ν = 0,20</b> kabul edilebilir. Penceredeki değerle aynı.']]},
+ a:{ad:'Coefficient Of Thermal Expansion, A',b:'Isıl genleşme katsayısı',ref:[
+   ['ts500_3334','TS 500 · 3.3.3.4','Betonun ısıl genleşme katsayısı <b>α<sub>t</sub> = 10⁻⁵ /°C</b>. Penceredeki değerle aynı.']]},
+ G:{ad:'Shear Modulus, G',b:'Kayma modülü',ref:[
+   ['ts500_3333','TS 500 · 3.3.3.3','Denklem 3.3: <b>G<sub>c</sub> = 0,40 E<sub>c</sub></b>. SAP2000 ise G\'yi E ve ν\'den hesaplar: E / [2(1 + ν)] = E / 2,4 = <b>0,417 E</b> → 13 750 000 kN/m². Alan gri, doğrudan girilemez.']]},
+ fc:{ad:'Specified Concrete Compressive Strength, fc',b:'Beton karakteristik basınç dayanımı',ref:[
+   ['ts500_c32','TS 500 · Çizelge 3.2','Beton sınıfı f<sub>ck</sub> ile tanımlanır. C30 → <b>f<sub>ck</sub> = 30 MPa = 30 000 kN/m²</b>.'],
+   ['ts500_331','TS 500 · 3.3.1','f<sub>ck</sub>: 150×300 mm silindirlerin 28 günlük dayanımı; bu değerin altında kalma olasılığı genellikle %10.'],
+   ['tbdy_7251','TBDY 2018 · 7.2.5.1','Yönetmelik kapsamındaki betonarme binalarda <b>C25\'ten düşük</b> beton kullanılamaz.']]},
+ fce:{ad:'Expected Concrete Compressive Strength',b:'Beklenen (ortalama) basınç dayanımı',ref:[
+   ['tbdy_t51','TBDY 2018 · Tablo 5.1','Şekildeğiştirmeye göre değerlendirmede <b>f<sub>ce</sub> = 1,3 f<sub>ck</sub></b>. C30 için 39 MPa = <b>39 000 kN/m²</b>. Penceredeki değer SAP2000 varsayılanı (f<sub>c</sub> ile aynı).']]},
+ lw:{ad:'Lightweight Concrete',b:'Hafif beton',ref:[
+   ['en206_318','TS EN 206-1 · 3.1.7–3.1.8','Normal beton 2000–2600 kg/m³, hafif beton 800–2000 kg/m³. Normal betonda kutu <b>işaretlenmez</b>; Shear Strength Reduction Factor yalnızca hafif betonda açılır.'],
+   ['ts500_3331','TS 500 · 3.3.3.1','TS 500\'deki E<sub>c</sub> bağıntısı <b>normal ağırlıktaki</b> betonlar içindir.']]}
+};
+const $=id=>document.getElementById(id);
+let pdfjs=null;const belge={};
+const yp={alan:null,ref:0,dosya:null,sayfa:1,toplam:1,vurgu:null,zoom:1};
+async function pdfYukle(){
+ if(!pdfjs){pdfjs=await import('/vendor/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.mjs';}
+}
+async function belgeAl(f){
+ await pdfYukle();
+ if(!belge[f])belge[f]=pdfjs.getDocument({url:YD+f,disableAutoFetch:true,disableStream:true}).promise;
+ return belge[f];
+}
+let ciziliyor=0;
+async function sayfaCiz(){
+ const kap=$('yp-sayfa');
+ if(!yp.dosya){kap.innerHTML='<div class="yp-bos">Bu değer için yönetmelik maddesi yok.</div>';arac();return;}
+ const w0=kap.clientWidth-20;if(w0<=0)return;const w=w0*yp.zoom;
+ const no=++ciziliyor;
+ try{
+  const d=await belgeAl(yp.dosya);yp.toplam=d.numPages;
+  const p=await d.getPage(yp.sayfa);if(no!==ciziliyor)return;
+  const v1=p.getViewport({scale:1}),s=w/v1.width,dpr=Math.min(window.devicePixelRatio||1,2);
+  const v=p.getViewport({scale:s*dpr});
+  const cv=document.createElement('canvas');cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);
+  await p.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(no!==ciziliyor)return;
+  const kag=document.createElement('div');kag.className='kag';kag.style.width=w+'px';kag.appendChild(cv);
+  let ilk=null;
+  if(yp.vurgu&&yp.vurgu.p===yp.sayfa){for(const r of yp.vurgu.r){const k=w/yp.vurgu.w,el=document.createElement('div');el.className='vurgu';
+   el.style.cssText=`left:${r[0]*k}px;top:${r[1]*k}px;width:${(r[2]-r[0])*k}px;height:${(r[3]-r[1])*k}px`;kag.appendChild(el);if(ilk===null)ilk=r[1]*k;}}
+  kap.replaceChildren(kag);
+  kap.scrollTop=ilk===null?0:Math.max(0,ilk-60);kap.scrollLeft=0;
+ }catch(e){kap.innerHTML='<div class="yp-bos">PDF açılamadı. Bağlantınızı kontrol edip tekrar deneyin.</div>';}
+ arac();
+}
+function arac(){
+ const var_=!!yp.dosya;
+ $('yp-onc').disabled=!var_||yp.sayfa<=1;$('yp-uz').disabled=!var_||yp.zoom<=1;$('yp-yk').disabled=!var_||yp.zoom>=2.5;$('yp-snr').disabled=!var_||yp.sayfa>=yp.toplam;
+ $('yp-sno').textContent=var_?`${AD[yp.dosya]} · s. ${yp.sayfa} / ${yp.toplam}`:'–';
+ const a=$('yp-ac');a.hidden=!var_;if(var_)a.href=YD+yp.dosya+'#page='+yp.sayfa;
+}
+function refSec(i){
+ const A=ALAN[yp.alan];yp.ref=i;
+ for(const [j,b] of [...$('yp-ref').children].entries())b.setAttribute('aria-pressed',j===i);
+ if(!A.ref.length){yp.dosya=null;yp.vurgu=null;$('yp-not').innerHTML=A.not;sayfaCiz();return;}
+ const [k,,not]=A.ref[i],B=BOLGE[k];
+ $('yp-not').innerHTML=not;yp.dosya=B.f;yp.sayfa=B.p;yp.vurgu=B;sayfaCiz();
+}
+function alanSec(k,kaydir){
+ yp.alan=k;const A=ALAN[k];
+ for(const b of document.querySelectorAll('.dlg .sat'))b.setAttribute('aria-pressed',b.dataset.k===k);
+ $('yp-alan').textContent=A.ad;$('yp-baslik').textContent=A.b;
+ $('yp-ref').innerHTML=A.ref.map((r,i)=>`<button data-i="${i}">${r[1]}</button>`).join('');
+ refSec(0);
+ if(kaydir&&matchMedia('(max-width:1180px)').matches)document.querySelector('.yp').scrollIntoView({behavior:'smooth',block:'start'});
+}
+for(const b of document.querySelectorAll('.dlg .sat'))b.addEventListener('click',()=>alanSec(b.dataset.k,true));
+$('yp-ref').addEventListener('click',e=>{const b=e.target.closest('button');if(b)refSec(+b.dataset.i);});
+$('yp-onc').addEventListener('click',()=>{if(yp.sayfa>1){yp.sayfa--;sayfaCiz();}});
+$('yp-uz').addEventListener('click',()=>{yp.zoom=Math.max(1,yp.zoom-.5);sayfaCiz();});
+$('yp-yk').addEventListener('click',()=>{yp.zoom=Math.min(2.5,yp.zoom+.5);sayfaCiz();});
+$('yp-snr').addEventListener('click',()=>{if(yp.sayfa<yp.toplam){yp.sayfa++;sayfaCiz();}});
+let gen=0;const izle=new ResizeObserver(()=>{const w=$('yp-sayfa').clientWidth;if(w&&Math.abs(w-gen)>8){gen=w;sayfaCiz();}});
+izle.observe($('yp-sayfa'));
+alanSec('E',false);
+}
 }
 /* İçerik şifreli yayınlanır; kursiyer şifreyi girince yerleşir ve şekiller o zaman çizilir. */
 let basladi=false;

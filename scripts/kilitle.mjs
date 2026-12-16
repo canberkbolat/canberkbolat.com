@@ -110,9 +110,18 @@ const COZUCU = `
         if (hatirlaKutu.checked) localStorage.setItem(id, parola);
         else localStorage.removeItem(id);
       } catch (e) {}
+      // Aynı sekmede açılan diğer kilitli sayfalar (ör. ders notları) şifreyi tekrar sormasın.
+      try { sessionStorage.setItem(id, parola); } catch (e) {}
       kutu.innerHTML = html;
       kutu.classList.add('acik');
     };
+    // Bu oturumda (aynı sekmede) şifre zaten girildiyse sayfa doğrudan açılır.
+    let oturum = null;
+    try { oturum = sessionStorage.getItem(id); } catch (e) {}
+    if (oturum) {
+      coz(veri, oturum).then((html) => { kutu.innerHTML = html; kutu.classList.add('acik'); })
+        .catch(() => { try { sessionStorage.removeItem(id); } catch (e) {} });
+    }
     // Kayıtlı şifre varsa sadece alana yazılır; sayfa yine "Sayfayı aç" ile açılır.
     let kayitli = null;
     try { kayitli = localStorage.getItem(id); } catch (e) {}

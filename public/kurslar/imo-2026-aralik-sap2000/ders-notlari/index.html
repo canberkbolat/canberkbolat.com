@@ -311,7 +311,7 @@ button{font:inherit;cursor:pointer}
        <div class="sat genis sabit"><span>Mass per Unit Volume</span><span class="kt gri">2.5485</span></div>
       </div>
       <div class="gb"><span class="gbt">Units</span>
-       <button class="sat birim" data-k="u"><span class="kt sec">KN, m, C <span aria-hidden="true">⌄</span></span></button>
+       <div class="sat birim sabit"><span class="kt sec">KN, m, C <span aria-hidden="true">⌄</span></span></div>
       </div>
      </div>
      <div class="gb"><span class="gbt">Isotropic Property Data</span>
@@ -374,7 +374,7 @@ button{font:inherit;cursor:pointer}
          <button class="sat genis" data-k="w"><span>Weight per Unit Volume</span><span class="kt">76.9729</span></button>
          <div class="sat genis sabit"><span>Mass per Unit Volume</span><span class="kt">7.849</span></div>
         </div>
-        <div class="gb"><span class="gbt">Units</span><button class="sat birim" data-k="u"><span class="kt sec">KN, m, C <span aria-hidden="true">⌄</span></span></button></div>
+        <div class="gb"><span class="gbt">Units</span><div class="sat birim sabit"><span class="kt sec">KN, m, C <span aria-hidden="true">⌄</span></span></div></div>
        </div>
        <div class="gb"><span class="gbt">Other Properties For Steel Materials</span>
         <button class="sat genis" data-k="fy"><span>Minimum Yield Stress, Fy</span><span class="kt">344737.9</span></button>
@@ -534,7 +534,6 @@ const BETON={
    ['ts498_13','TS 498 · 1.3','TS 498, beton yüklerinin hesap değerleri için TS ISO 9194\'e yönlendirir.'],
    ['iso9194_beton','TS ISO 9194 · Beton','Normal agregalı beton: <b>2300–2500 kg/m³</b>.'],
    ['iso9194_not2','TS ISO 9194 · Not 2','Betonarme betonda (donatı oranı ≤ %1,25) yoğunluk <b>100 kg/m³ artırılır</b>. Yaklaşık 2500 kg/m³ × 9,81 ≈ 24,5 kN/m³; uygulamada genellikle <b>25 kN/m³</b> alınır.']]},
- u:{ad:'Units',b:'Birimler',ref:[],not:'Yönetmelikle ilgisi yoktur, ama değerlerin hangi birimde yazıldığını belirler. <b>kN, m, °C</b> seçiliyken gerilmeler kN/m² olur: 30 MPa = <b>30 000 kN/m²</b>.'},
  E:{ad:'Modulus Of Elasticity, E',b:'Elastisite modülü',ref:[
    ['ts500_3331','TS 500 · 3.3.3.1','Denklem 3.2: <b>E<sub>c</sub> = 3250 √f<sub>ck</sub> + 14 000 MPa</b>. C30 için 3250·√30 + 14 000 ≈ <b>31 800 MPa</b>.'],
    ['ts500_c32','TS 500 · Çizelge 3.2','C30 için çizelgedeki değer <b>32 000 MPa = 32 000 000 kN/m²</b>.']]},
@@ -552,8 +551,7 @@ const BETON={
    ['tbdy_t51','TBDY 2018 · Tablo 5.1','Şekildeğiştirmeye göre değerlendirmede <b>f<sub>ce</sub> = 1,3 f<sub>ck</sub></b>. C30 için 39 MPa = <b>39 000 kN/m²</b>.']]},
  ssrf:{ad:'Shear Strength Reduction Factor',b:'Kesme dayanımı azaltma katsayısı',ref:[],not:'Taşıyıcı hafif beton daha çok <b>ölü yükü hafifletmek</b> için kullanılır. Örnekler: Houston\'daki <b>One Shell Plaza</b> ve Norveç\'teki yüzer <b>Heidrun</b> açık deniz platformu. Basınç dayanımı normal betonla aynı olsa da <b>kesme dayanımı daha düşüktür</b>: hafif agrega harçtan zayıf olduğu için çatlak agregayı keserek geçer ve yüzeyler daha az kenetlenir. SAP2000 bu katsayıyla kesme dayanımını azaltır (ACI 318\'deki λ: tamamen hafif betonda ≈ 0,75, kumu normal hafif betonda ≈ 0,85). Normal betonda alan kapalıdır ve hesaba girmez.'},
  lw:{ad:'Lightweight Concrete',b:'Hafif beton',ref:[
-   ['en206_318','TS EN 206-1 · 3.1.7–3.1.8','Normal beton 2000–2600 kg/m³, hafif beton 800–2000 kg/m³. Normal betonda kutu <b>işaretlenmez</b>; Shear Strength Reduction Factor yalnızca hafif betonda açılır.'],
-   ['ts500_3331','TS 500 · 3.3.3.1','TS 500\'deki E<sub>c</sub> bağıntısı <b>normal ağırlıktaki</b> betonlar içindir.']]}
+   ['en206_318','TS EN 206-1 · 3.1.7–3.1.8','Normal beton 2000–2600 kg/m³, hafif beton 800–2000 kg/m³. Normal betonda kutu <b>işaretlenmez</b>; Shear Strength Reduction Factor yalnızca hafif betonda açılır.']]}
 };
 const CYT='ÇYTHYE 2016';
 const yonlendirme=['tbdy_9223','TBDY 2018 · 9.2.2.3','TBDY, çelik binaların tasarımında ÇYTHYE 2016\'ya yönlendirir.'];
@@ -561,7 +559,6 @@ const CELIK={
  w:{ad:'Weight per Unit Volume',b:'Birim hacim ağırlığı',ref:[
    ['ts498_12','TS 498 · 1.2','TS 498, yapı malzemelerinin yük değerleri için TS ISO 9194\'e yönlendirir.'],
    ['iso9194_celik','TS ISO 9194 · Yapı çeliği','Yapı çeliği <b>7850 kg/m³</b> → 7850 × 9,81 ≈ <b>77 kN/m³</b>.']]},
- u:{ad:'Units',b:'Birimler',ref:[],not:'Yönetmelikle ilgisi yoktur, ama değerlerin hangi birimde yazıldığını belirler. <b>kN, m, °C</b> seçiliyken gerilmeler kN/m² olur: 355 MPa = <b>355 000 kN/m²</b>.'},
  E:{ad:'Modulus of Elasticity, E',b:'Elastisite modülü',eksik:CYT,ref:[yonlendirme]},
  nu:{ad:'Poisson, U',b:'Poisson oranı',eksik:CYT,ref:[yonlendirme]},
  a:{ad:'Coeff of Thermal Expansion, A',b:'Isıl genleşme katsayısı',eksik:CYT,ref:[yonlendirme]},

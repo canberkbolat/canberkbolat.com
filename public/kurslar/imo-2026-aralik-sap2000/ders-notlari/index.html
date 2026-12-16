@@ -524,53 +524,33 @@ for(const k of ['kiris','kolon'])document.getElementById('ks-'+k).addEventListen
 /* ---------- Ders 3: malzeme pencereleri ve yönetmelik paneli ---------- */
 {
 const YD='/yonetmelikler/imo-2026-aralik-sap2000/';
-const AD={'TS_500.pdf':'TS 500','TS_498.pdf':'TS 498','TS_ISO_9194.pdf':'TS ISO 9194','TBDY-2018.pdf':'TBDY 2018','TS_EN_206-1.pdf':'TS EN 206-1'};
+const AD={'TS_500.pdf':'TS 500','TS_498.pdf':'TS 498','TS_ISO_9194.pdf':'TS ISO 9194','TBDY-2018.pdf':'TBDY 2018','TS_EN_206-1.pdf':'TS EN 206-1','ÇYTHYE_2016.pdf':'ÇYTHYE 2016'};
 /* Sayfa numaraları PDF dosyasının sayfa sırasıdır; r: vurgulanacak alanlar (PDF noktası, sol üst köşe başlangıçlı). */
-const BOLGE={"iso9194_beton":{"r":[[65.2,426.1,554.8,489.2]],"w":595.0,"h":842.0,"f":"TS_ISO_9194.pdf","p":8},"iso9194_not2":{"r":[[66.9,102.6,531.2,142.8]],"w":595.0,"h":842.0,"f":"TS_ISO_9194.pdf","p":11},"ts498_13":{"r":[[52.7,184.1,545.5,224.3]],"w":595.0,"h":842.0,"f":"TS_498.pdf","p":6},"ts500_331":{"r":[[52.6,376.5,545.4,485.7]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":20},"ts500_c32":{"r":[[52.6,491.5,545.4,682.3]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":20},"ts500_3331":{"r":[[52.7,177.9,545.4,294.8]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3332":{"r":[[52.7,312.0,545.4,340.7]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3333":{"r":[[52.7,346.4,545.4,398.2]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3334":{"r":[[52.7,404.0,545.4,433.5]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"tbdy_7251":{"r":[[66.9,570.6,531.4,606.8]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":133},"tbdy_t51":{"r":[[62.9,66.0,535.4,135.9],[62.9,264.2,535.4,405.8]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":97},"en206_318":{"r":[[66.9,393.6,531.3,470.7]],"w":595.0,"h":842.0,"f":"TS_EN_206-1.pdf","p":12},"ts498_12":{"r":[[52.7,137.9,545.5,178.0]],"w":595.0,"h":842.0,"f":"TS_498.pdf","p":6},"iso9194_celik":{"r":[[65.2,496.3,554.8,524.9]],"w":595.0,"h":842.0,"f":"TS_ISO_9194.pdf","p":9},"tbdy_924":{"r":[[66.9,430.5,531.4,756.2]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":187},"tbdy_9223":{"r":[[66.9,358.8,537.4,422.6]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":186},"tbdy_9231":{"r":[[66.9,560.4,537.4,685.3]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":186}};
+const BOLGE={"iso9194_beton":{"r":[[65.2,426.1,554.8,489.2]],"w":595.0,"h":842.0,"f":"TS_ISO_9194.pdf","p":8},"iso9194_not2":{"r":[[66.9,102.6,531.2,142.8]],"w":595.0,"h":842.0,"f":"TS_ISO_9194.pdf","p":11},"ts498_13":{"r":[[52.7,184.1,545.5,224.3]],"w":595.0,"h":842.0,"f":"TS_498.pdf","p":6},"ts500_331":{"r":[[52.6,376.5,545.4,485.7]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":20},"ts500_c32":{"r":[[52.6,491.5,545.4,682.3]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":20},"ts500_3331":{"r":[[52.7,177.9,545.4,294.8]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3332":{"r":[[52.7,312.0,545.4,340.7]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3333":{"r":[[52.7,346.4,545.4,398.2]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"ts500_3334":{"r":[[52.7,404.0,545.4,433.5]],"w":595.0,"h":842.0,"f":"TS_500.pdf","p":21},"tbdy_7251":{"r":[[66.9,570.6,531.4,606.8]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":133},"tbdy_t51":{"r":[[62.9,66.0,535.4,135.9],[62.9,264.2,535.4,405.8]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":97},"en206_318":{"r":[[66.9,393.6,531.3,470.7]],"w":595.0,"h":842.0,"f":"TS_EN_206-1.pdf","p":12},"ts498_12":{"r":[[52.7,137.9,545.5,178.0]],"w":595.0,"h":842.0,"f":"TS_498.pdf","p":6},"iso9194_celik":{"r":[[65.2,496.3,554.8,524.9]],"w":595.0,"h":842.0,"f":"TS_ISO_9194.pdf","p":9},"tbdy_924":{"r":[[66.9,430.5,531.4,756.2]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":187},"tbdy_9223":{"r":[[66.9,358.8,537.4,422.6]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":186},"tbdy_9231":{"r":[[66.9,560.4,537.4,685.3]],"w":595.3,"h":841.9,"f":"TBDY-2018.pdf","p":186},"cy_E":{"r":[[10,389.5,356,402.5]],"w":365.8,"h":592.6,"f":"ÇYTHYE_2016.pdf","p":13},"cy_G":{"r":[[10,518.8,356,531.8]],"w":365.8,"h":592.6,"f":"ÇYTHYE_2016.pdf","p":14},"cy_t21a":{"r":[[10,128.0,356,216.5],[10,218,356,334.0]],"w":365.8,"h":592.6,"f":"ÇYTHYE_2016.pdf","p":45}};
 /* Penceredeki her alan: hangi maddelere gider, panelde ne yazar. Metinler ders anlatımına göre değiştirilebilir.
    eksik: bu değerin asıl kaynağı olup sitede henüz bulunmayan yönetmelik. */
 const BETON={
- w:{ad:'Weight per Unit Volume',b:'Birim hacim ağırlığı',ref:[
-   ['ts498_13','TS 498 · 1.3','TS 498, beton yüklerinin hesap değerleri için TS ISO 9194\'e yönlendirir.'],
-   ['iso9194_beton','TS ISO 9194 · Beton','Normal agregalı beton: <b>2300–2500 kg/m³</b>.'],
-   ['iso9194_not2','TS ISO 9194 · Not 2','Betonarme betonda (donatı oranı ≤ %1,25) yoğunluk <b>100 kg/m³ artırılır</b>. Yaklaşık 2500 kg/m³ × 9,81 ≈ 24,5 kN/m³; uygulamada genellikle <b>25 kN/m³</b> alınır.']]},
- E:{ad:'Modulus Of Elasticity, E',b:'Elastisite modülü',ref:[
-   ['ts500_3331','TS 500 · 3.3.3.1','Denklem 3.2: <b>E<sub>c</sub> = 3250 √f<sub>ck</sub> + 14 000 MPa</b>. C30 için 3250·√30 + 14 000 ≈ <b>31 800 MPa</b>.'],
-   ['ts500_c32','TS 500 · Çizelge 3.2','C30 için çizelgedeki değer <b>32 000 MPa = 32 000 000 kN/m²</b>.']]},
- nu:{ad:'Poisson, U',b:'Poisson oranı',ref:[
-   ['ts500_3332','TS 500 · 3.3.3.2','Beton Poisson oranı <b>ν = 0,20</b> kabul edilebilir.']]},
- a:{ad:'Coefficient Of Thermal Expansion, A',b:'Isıl genleşme katsayısı',ref:[
-   ['ts500_3334','TS 500 · 3.3.3.4','Betonun ısıl genleşme katsayısı <b>α<sub>t</sub> = 10⁻⁵ /°C</b>.']]},
- G:{ad:'Shear Modulus, G',b:'Kayma modülü',ref:[
-   ['ts500_3333','TS 500 · 3.3.3.3','Denklem 3.3: <b>G<sub>c</sub> = 0,40 E<sub>c</sub></b>. SAP2000 ise G\'yi E ve ν\'den hesaplar: E / [2(1 + ν)] = E / 2,4 = <b>0,417 E</b> → 13 750 000 kN/m². Alan gri, doğrudan girilemez.']]},
- fc:{ad:'Specified Concrete Compressive Strength, fc',b:'Beton karakteristik basınç dayanımı',ref:[
-   ['ts500_c32','TS 500 · Çizelge 3.2','Beton sınıfı f<sub>ck</sub> ile tanımlanır. C30 → <b>f<sub>ck</sub> = 30 MPa = 30 000 kN/m²</b>.'],
-   ['ts500_331','TS 500 · 3.3.1',''],
-   ['tbdy_7251','TBDY 2018 · 7.2.5.1','Yönetmelik kapsamındaki betonarme binalarda <b>C25\'ten düşük</b> beton kullanılamaz.']]},
- fce:{ad:'Expected Concrete Compressive Strength',b:'Beklenen (ortalama) basınç dayanımı',ref:[
-   ['tbdy_t51','TBDY 2018 · Tablo 5.1','Şekildeğiştirmeye göre değerlendirmede <b>f<sub>ce</sub> = 1,3 f<sub>ck</sub></b>. C30 için 39 MPa = <b>39 000 kN/m²</b>.']]},
+ w:{ad:'Weight per Unit Volume',b:'Birim hacim ağırlığı',ref:[['ts498_13','TS 498 · 1.3'],['iso9194_beton','TS ISO 9194 · Beton'],['iso9194_not2','TS ISO 9194 · Not 2']]},
+ E:{ad:'Modulus Of Elasticity, E',b:'Elastisite modülü',ref:[['ts500_3331','TS 500 · 3.3.3.1'],['ts500_c32','TS 500 · Çizelge 3.2']]},
+ nu:{ad:'Poisson, U',b:'Poisson oranı',ref:[['ts500_3332','TS 500 · 3.3.3.2']]},
+ a:{ad:'Coefficient Of Thermal Expansion, A',b:'Isıl genleşme katsayısı',ref:[['ts500_3334','TS 500 · 3.3.3.4']]},
+ G:{ad:'Shear Modulus, G',b:'Kayma modülü',ref:[['ts500_3333','TS 500 · 3.3.3.3']]},
+ fc:{ad:'Specified Concrete Compressive Strength, fc',b:'Beton karakteristik basınç dayanımı',ref:[['ts500_c32','TS 500 · Çizelge 3.2'],['ts500_331','TS 500 · 3.3.1'],['tbdy_7251','TBDY 2018 · 7.2.5.1']]},
+ fce:{ad:'Expected Concrete Compressive Strength',b:'Beklenen (ortalama) basınç dayanımı',ref:[['tbdy_t51','TBDY 2018 · Tablo 5.1']]},
  ssrf:{ad:'Shear Strength Reduction Factor',b:'Kesme dayanımı azaltma katsayısı',ref:[],not:'Taşıyıcı hafif beton daha çok <b>ölü yükü hafifletmek</b> için kullanılır. Örnekler: Houston\'daki <b>One Shell Plaza</b> ve Norveç\'teki yüzer <b>Heidrun</b> açık deniz platformu. Basınç dayanımı normal betonla aynı olsa da <b>kesme dayanımı daha düşüktür</b>: hafif agrega harçtan zayıf olduğu için çatlak agregayı keserek geçer ve yüzeyler daha az kenetlenir. SAP2000 bu katsayıyla kesme dayanımını azaltır (ACI 318\'deki λ: tamamen hafif betonda ≈ 0,75, kumu normal hafif betonda ≈ 0,85). Normal betonda alan kapalıdır ve hesaba girmez.'},
- lw:{ad:'Lightweight Concrete',b:'Hafif beton',ref:[
-   ['en206_318','TS EN 206-1 · 3.1.7–3.1.8','Normal beton 2000–2600 kg/m³, hafif beton 800–2000 kg/m³. Normal betonda kutu <b>işaretlenmez</b>; Shear Strength Reduction Factor yalnızca hafif betonda açılır.']]}
+ lw:{ad:'Lightweight Concrete',b:'Hafif beton',ref:[['en206_318','TS EN 206-1 · 3.1.7–3.1.8']]}
 };
-const CYT='ÇYTHYE 2016';
-const yonlendirme=['tbdy_9223','TBDY 2018 · 9.2.2.3','TBDY, çelik binaların tasarımında ÇYTHYE 2016\'ya yönlendirir.'];
+const EC3='TS EN 1993-1-1 (Madde 3.2.6)';
 const CELIK={
- w:{ad:'Weight per Unit Volume',b:'Birim hacim ağırlığı',ref:[
-   ['ts498_12','TS 498 · 1.2','TS 498, yapı malzemelerinin yük değerleri için TS ISO 9194\'e yönlendirir.'],
-   ['iso9194_celik','TS ISO 9194 · Yapı çeliği','Yapı çeliği <b>7850 kg/m³</b> → 7850 × 9,81 ≈ <b>77 kN/m³</b>.']]},
- E:{ad:'Modulus of Elasticity, E',b:'Elastisite modülü',eksik:CYT,ref:[yonlendirme]},
- nu:{ad:'Poisson, U',b:'Poisson oranı',eksik:CYT,ref:[yonlendirme]},
- a:{ad:'Coeff of Thermal Expansion, A',b:'Isıl genleşme katsayısı',eksik:CYT,ref:[yonlendirme]},
- G:{ad:'Shear Modulus, G',b:'Kayma modülü',eksik:CYT,ref:[yonlendirme],not:'SAP2000 G\'yi E ve ν\'den hesaplar: E / [2(1 + ν)] = E / 2,6. Alan gri, doğrudan girilemez.'},
- fy:{ad:'Minimum Yield Stress, Fy',b:'Karakteristik akma gerilmesi',eksik:CYT,ref:[
-   ['tbdy_9231','TBDY 2018 · 9.2.3.1','Doğrusal olmayan davranış beklenen elemanlarda yapısal çeliğin karakteristik akma gerilmesi <b>355 N/mm²\'yi</b>, yatay yük taşıyan sistemin kolonlarında <b>460 N/mm²\'yi</b> aşmamalıdır.'],yonlendirme]},
- fu:{ad:'Minimum Tensile Stress, Fu',b:'Karakteristik çekme dayanımı',eksik:CYT,ref:[yonlendirme]},
- fye:{ad:'Expected Yield Stress, Fye',b:'Beklenen (olası) akma gerilmesi',ref:[
-   ['tbdy_t51','TBDY 2018 · Tablo 5.1','Şekildeğiştirmeye göre değerlendirmede <b>f<sub>ye</sub></b>: S235 → 1,5 f<sub>yk</sub>; S275 → 1,3 f<sub>yk</sub>; S355 ve S460 → <b>1,1 f<sub>yk</sub></b>.'],
-   ['tbdy_924','TBDY 2018 · Tablo 9.2','Çelik eleman ve birleşim tasarımında olası akma gerilmesi <b>R<sub>y</sub> F<sub>y</sub></b>: S235 1,4; S275 1,3; S355 1,25; S460 1,1; boru ve kutu profiller 1,4.']]},
- fue:{ad:'Expected Tensile Stress, Fue',b:'Beklenen (olası) çekme dayanımı',ref:[
-   ['tbdy_924','TBDY 2018 · Tablo 9.2','Olası çekme dayanımı <b>R<sub>t</sub> F<sub>u</sub></b>: hadde profilleri ve levhalarda R<sub>t</sub> = 1,1; boru ve kutu profillerde 1,3.']]}
+ w:{ad:'Weight per Unit Volume',b:'Birim hacim ağırlığı',ref:[['ts498_12','TS 498 · 1.2'],['iso9194_celik','TS ISO 9194 · Yapı çeliği']]},
+ E:{ad:'Modulus of Elasticity, E',b:'Elastisite modülü',ref:[['cy_E','ÇYTHYE 2016 · Simgeler, E']]},
+ nu:{ad:'Poisson, U',b:'Poisson oranı',eksik:EC3,ref:[]},
+ a:{ad:'Coeff of Thermal Expansion, A',b:'Isıl genleşme katsayısı',eksik:EC3,ref:[]},
+ G:{ad:'Shear Modulus, G',b:'Kayma modülü',ref:[['cy_G','ÇYTHYE 2016 · Simgeler, G']]},
+ fy:{ad:'Minimum Yield Stress, Fy',b:'Karakteristik akma gerilmesi',ref:[['cy_t21a','ÇYTHYE 2016 · Tablo 2.1A'],['tbdy_9231','TBDY 2018 · 9.2.3.1']]},
+ fu:{ad:'Minimum Tensile Stress, Fu',b:'Karakteristik çekme dayanımı',ref:[['cy_t21a','ÇYTHYE 2016 · Tablo 2.1A']]},
+ fye:{ad:'Expected Yield Stress, Fye',b:'Beklenen (olası) akma gerilmesi',ref:[['tbdy_t51','TBDY 2018 · Tablo 5.1'],['tbdy_924','TBDY 2018 · Tablo 9.2']]},
+ fue:{ad:'Expected Tensile Stress, Fue',b:'Beklenen (olası) çekme dayanımı',ref:[['tbdy_924','TBDY 2018 · Tablo 9.2']]}
 };
 const $$=(k,s)=>k.querySelector(s);
 let pdfjs=null;const belge={};
@@ -615,14 +595,14 @@ function panelKur(kok,ALAN,ilk){
   const A=ALAN[yp.alan];
   for(const [j,b] of [...el('ref').children].entries())b.setAttribute('aria-pressed',j===i);
   if(!A.ref.length){yp.dosya=null;yp.vurgu=null;el('not').innerHTML=A.not||'';sayfaCiz();return;}
-  const [k,,not]=A.ref[i],B=BOLGE[k];
-  el('not').innerHTML=[not,A.not].filter(Boolean).join(' ');yp.dosya=B.f;yp.sayfa=B.p;yp.vurgu=B;sayfaCiz();
+  const [k]=A.ref[i],B=BOLGE[k];
+  el('not').innerHTML=A.not||'';yp.dosya=B.f;yp.sayfa=B.p;yp.vurgu=B;sayfaCiz();
  }
  function alanSec(k,kaydir){
   yp.alan=k;const A=ALAN[k];
   for(const b of kok.querySelectorAll('.dlg .sat[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===k);
   el('alan').textContent=A.ad;el('baslik').textContent=A.b;
-  el('eksik').innerHTML=A.eksik?`Asıl kaynak <b>${A.eksik}</b>; bu yönetmelik sitede henüz yok.`:'';
+  el('eksik').innerHTML=A.eksik?`Eldeki Türk yönetmeliklerinde açıkça verilmiyor. Kaynak: <b>${A.eksik}</b> (sitede yok).`:'';
   el('ref').innerHTML=A.ref.map((r,i)=>`<button data-i="${i}">${r[1]}</button>`).join('');
   refSec(0);
   if(kaydir&&matchMedia('(max-width:1180px)').matches)$$(kok,'.yp').scrollIntoView({behavior:'smooth',block:'start'});
@@ -638,7 +618,7 @@ function panelKur(kok,ALAN,ilk){
  alanSec(ilk,false);
 }
 panelKur(document.querySelector('[data-panel=beton]'),BETON,'E');
-panelKur(document.querySelector('[data-panel=celik]'),CELIK,'w');
+panelKur(document.querySelector('[data-panel=celik]'),CELIK,'E');
 }
 }
 /* İçerik şifreli yayınlanır; kursiyer şifreyi girince yerleşir ve şekiller o zaman çizilir. */

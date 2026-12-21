@@ -142,3 +142,12 @@ Secret tanımlı değilse içerik hiç yayınlanmaz; sayfada "hazırlanıyor" me
 
 Not: Repo herkese açık olduğu için `src/content/duyurular/imo-2026-aralik-sap2000/` altındaki duyuru metinleri GitHub'da okunabilir.
 Kursiyerlere özel dosyaları repoya değil, şifreli bağlantıyla paylaşılan bir yere koy.
+
+## Kartvizit karekodu sayfası
+
+Kartvizitin arkasındaki karekod `canberkbolat.com/kartvizit` adresini açar. Sayfa iki seçenek sunar: **Rehbere ekle** (telefon ve e-postayı kişilere kaydeder) ve **Web sitesine git**.
+
+- Sayfa: `public/kartvizit/index.html`
+- Rehber kartı: `public/kartvizit/Canberk_Bolat.vcf`
+
+Telefon numarası veya e-posta değişirse `.vcf` dosyasını güncelle. Bu adresi silme ya da taşıma: basılı kartvizitlerdeki karekod buraya bakıyor.

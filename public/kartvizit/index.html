@@ -31,10 +31,34 @@ a span{font-size:20px}
 <p class="org">Eskişehir Teknik Üniversitesi<br>İnşaat Mühendisliği Bölümü</p>
 <p class="en">Eskişehir Technical University<br>Department of Civil Engineering</p>
 
-<a class="p" href="/kartvizit/Canberk_Bolat.vcf"><div><b>Rehbere ekle</b><i>Add to contacts</i></div><span>＋</span></a>
+<a class="p" id="rehber" href="/kartvizit/Canberk_Bolat.vcf"><div><b>Rehbere ekle</b><i>Add to contacts</i></div><span>＋</span></a>
 <a class="s" href="https://www.canberkbolat.com"><div><b>Web sitesine git</b><i>Visit website</i></div><span>→</span></a>
 
 <p class="n">Rehbere ekle: telefon numarası ve e-posta adresi kişilerinize kaydedilir.<br>Add to contacts: saves the phone number and e-mail address to your contacts.</p>
 </div>
+<script>
+// Android'de .vcf dosyası indirilip ayrıca açılmak zorunda kalır. Bunun yerine Kişiler
+// uygulamasının "Yeni kişi" ekranı bilgiler doldurulmuş olarak açılır.
+// Kişiler uygulaması açılamazsa tarayıcı .vcf dosyasına döner. iPhone'da .vcf doğrudan açılır.
+(function () {
+  if (!/Android/i.test(navigator.userAgent)) return;
+  var e = encodeURIComponent;
+  var vcf = 'https://canberkbolat.com/kartvizit/Canberk_Bolat.vcf';
+  var parca = [
+    'action=android.intent.action.INSERT',
+    'type=vnd.android.cursor.dir/raw_contact',
+    'S.name=' + e('Dr. Canberk Bolat'),
+    'S.phone=' + e('+905457157345'),
+    'i.phone_type=2',
+    'S.email=' + e('canberk_bolat@eskisehir.edu.tr'),
+    'i.email_type=2',
+    'S.company=' + e('Eskişehir Teknik Üniversitesi'),
+    'S.job_title=' + e('İnşaat Mühendisliği Bölümü'),
+    'S.notes=' + e('https://www.canberkbolat.com'),
+    'S.browser_fallback_url=' + e(vcf)
+  ];
+  document.getElementById('rehber').href = 'intent:#Intent;' + parca.join(';') + ';end';
+})();
+</script>
 </body>
 </html>

@@ -354,7 +354,7 @@ function zamanBul(metin,z){
   return tahmin(metin,z.length/30).map((t,i)=>{ if(!i) return 0; let en=t,p=-1; for(const [s,u] of durak){ const q=u-Math.abs(s-t)*.3; if(Math.abs(s-t)<1.6&&q>p){p=q;en=s;} } return en; });
 }
 /* ── Canlı Ses 2 ── */
-let isci=null, yardimcilar=[], ses2="yok", ses2Oran=0; const bekleyen=new Map(); // yok | iniyor | hazir | olmadi
+let isci=null, yardimcilar=[], ses2="yok", ses2Oran=0, ses2Deneme=0; const bekleyen=new Map(); // yok | iniyor | hazir | olmadi
 const isaret={al(){ try{ return localStorage.getItem("iklim-ses2-deneme"); }catch{} },yaz(v){ try{ v?localStorage.setItem("iklim-ses2-deneme",v):localStorage.removeItem("iklim-ses2-deneme"); }catch{} }};
 let ses2Bitti; const ses2Sonuc=new Promise(r=>ses2Bitti=r);
 // Cihaza göre iş bölümü: yalıtılmış sayfada her işçi birkaç çekirdek kullanır, değilse birkaç işçi yan yana çalışır.
@@ -369,12 +369,14 @@ function yardimciAc(is){
   w.postMessage({tur:"yukle",is});
 }
 let anaYuk={yuk:0};
-function sesGeldi(d,y){ y.yuk=Math.max(0,y.yuk-1); const k=d.no+":"+d.i, f=bekleyen.get(k); bekleyen.delete(k); if(d.hata) console.warn("Ses 2:",d.hata); f?.(d.hata?null:d); }
+function sesGeldi(d,y){ y.yuk=Math.max(0,y.yuk-1); const k=d.no+":"+d.i, b=bekleyen.get(k); bekleyen.delete(k); if(d.hata) console.warn("Ses 2:",d.hata); b?.f(d.hata?null:d); }
 const calisanlar=()=>[{w:isci,y:anaYuk},...yardimcilar.filter(y=>y.hazir).map(y=>({w:y.w,y}))];
 function ses2Yukle(){
   if(isci||ses2==="olmadi") return;
-  const olmadi=n=>{ console.warn("Ses 2 açılamadı:",n); ses2="olmadi"; isaret.yaz(""); isci?.terminate(); for(const f of bekleyen.values()) f(null); bekleyen.clear(); ses2Bitti(false); };
-  if(isaret.al()==="2") { isaret.yaz(""); return olmadi("bu cihazda bellek yetmiyor olabilir"); } // iki kez çöktüyse zorlamaz
+  const olmadi=(n,son)=>{ console.warn("Ses 2 açılamadı:",n);
+    if(!son&&++ses2Deneme<4){ isci?.terminate(); isci=null; isaret.yaz(""); setTimeout(ses2Yukle,1500*ses2Deneme); return; } // anlık bağlantı hatalarında yeniden dener
+    ses2="olmadi"; isaret.yaz(""); isci?.terminate(); for(const b of bekleyen.values()) b.f(null); bekleyen.clear(); ses2Bitti(false); };
+  if(isaret.al()==="2") { isaret.yaz(""); return olmadi("bu cihazda bellek yetmiyor olabilir",true); } // iki kez çöktüyse zorlamaz
   try{ isci=new Worker("ses2.js",{type:"module"}); }catch(e){ return olmadi(e.message); }
   ses2="iniyor"; isaret.yaz(isaret.al()==="1"?"2":"1");
   isci.onerror=e=>olmadi(e.message||"dosya yüklenemedi");
@@ -384,18 +386,19 @@ function ses2Yukle(){
     else if(d.tur==="olmadi") olmadi(d.neden);
     else if(d.tur==="ses") sesGeldi(d,anaYuk);
   };
-  isci.postMessage({tur:"yukle",is:isBolumu().is});
+  isci.postMessage({tur:"yukle",is:isBolumu().is}); anaYuk.yuk=0;
+  for(const b of bekleyen.values()){ isci.postMessage(b.is); anaYuk.yuk++; }
 }
 addEventListener("pagehide",()=>{ if(ses2==="iniyor") isaret.yaz(""); });
 let istekYazisi=false, okuNo=0;
 const sesYazisi=()=>`Sesimi hazırlıyorum, yüzde ${Math.floor(ses2Oran*100)}. Bu sadece ilk seferde olur.`;
 // Cümleleri sırayla okutur; ilki hazır olunca konuşma başlar, ötekiler o sırada hazırlanır.
 function ses2Hazirla(metin){
-  const no=++okuNo; if(isci) for(const {w,y} of calisanlar()){ w.postMessage({tur:"iptal",no}); y.yuk=0; } for(const [k,f] of bekleyen){ f(null); bekleyen.delete(k); }
+  const no=++okuNo; if(isci) for(const {w,y} of calisanlar()){ w.postMessage({tur:"iptal",no}); y.yuk=0; } for(const [k,b] of bekleyen){ b.f(null); bekleyen.delete(k); }
   return cumlele(metin).map((c,i)=>{
     if(sesListesi?.[kimlik(c)]) return sesAl(c).then(s=>s&&{tampon:s.tampon,zarf:s.zarf});
-    if(ses2==="olmadi"||!isci) return Promise.resolve(null);
-    return new Promise(r=>{ bekleyen.set(no+":"+i,r); const e=calisanlar().reduce((a,b)=>b.y.yuk<a.y.yuk?b:a); e.y.yuk++; e.w.postMessage({tur:"oku",no,i,metin:c}); }).then(d=>{ if(!d) return null;
+    if(ses2==="olmadi"||ses2==="yok") return Promise.resolve(null);
+    return new Promise(r=>{ bekleyen.set(no+":"+i,{f:r,is:{tur:"oku",no,i,metin:c}}); if(!isci) return; const e=calisanlar().reduce((a,b)=>b.y.yuk<a.y.yuk?b:a); e.y.yuk++; e.w.postMessage({tur:"oku",no,i,metin:c}); }).then(d=>{ if(!d) return null;
       sesCtxAc(); const t=sesCtx.createBuffer(1,d.ses.length,d.oran); t.copyToChannel(d.ses,0);
       const z=[], a=d.oran/30; for(let p=0;p<d.ses.length;p+=a){ let q=0,n=0; for(let j=p|0;j<p+a&&j<d.ses.length;j+=4){q+=d.ses[j]**2;n++;} z.push(Math.min(1,Math.sqrt(q/n)/.17)); } return {tampon:t,zarf:z,ms:d.ms}; }); });
 }

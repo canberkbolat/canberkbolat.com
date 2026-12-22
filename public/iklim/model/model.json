@@ -1,0 +1,46 @@
+{
+ "surum": "supertonic3-ses2-1",
+ "dosyalar": {
+  "sure": {
+   "boyut": 3700147,
+   "parca": [
+    "sure-0.bin"
+   ]
+  },
+  "metin": {
+   "boyut": 36416150,
+   "parca": [
+    "metin-0.bin",
+    "metin-1.bin"
+   ]
+  },
+  "uretici": {
+   "boyut": 78400833,
+   "parca": [
+    "uretici-0.bin",
+    "uretici-1.bin",
+    "uretici-2.bin",
+    "uretici-3.bin"
+   ]
+  },
+  "ses": {
+   "boyut": 25991073,
+   "parca": [
+    "ses-0.bin",
+    "ses-1.bin"
+   ]
+  },
+  "harf": {
+   "boyut": 262144,
+   "parca": [
+    "harf-0.bin"
+   ]
+  },
+  "konusmaci": {
+   "boyut": 51760,
+   "parca": [
+    "konusmaci-0.bin"
+   ]
+  }
+ }
+}

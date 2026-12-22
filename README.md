@@ -166,4 +166,6 @@ Sunucuyu ilk kez bağlamak:
 2. Proje adı `iklim`, kök dizin (root directory) `iklim-sunucu`, deploy komutu `npx wrangler deploy`.
 3. Çıkan `https://iklim.….workers.dev` adresini `public/iklim/ayar.json` içine yaz.
 
-Canlı cevaplarda doğal ses için (isteğe bağlı) Worker'ın **Settings → Variables and Secrets** bölümüne `SES_ANAHTAR` ve `SES_BOLGE` adlı iki secret ekle (Azure Speech, F0 ücretsiz plan). Anahtarı repoya yazma; repo herkese açıktır.
+Ses: Hazır metinler kayıttan, yapay zekânın yazdığı cevaplar `ses2.js` ile tarayıcıda okunur; ikisi de aynı sestir (Ses 2). Canlı ses için ilk kullanımda yaklaşık 160 MB iner ve tarayıcıda saklanır. Dosyalar ve lisansları `public/iklim/model/` klasöründedir.
+
+`index.html` içindeki bir metin değişirse eski kaydı kullanılmaz; yeni metni, sunucu bağlıysa canlı Ses 2 okur.

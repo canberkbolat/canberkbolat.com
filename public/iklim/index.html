@@ -150,18 +150,21 @@ main{position:relative;z-index:1;height:100dvh;min-height:560px}
 </main>
 
 <script>
+// Ses 2 daha hızlı hazırlansın diye sayfayı yalıtılmış kipe alır (hizlandir.js). İlk ziyarette sayfa bir kez yenilenir.
+if(!crossOriginIsolated&&isSecureContext&&"serviceWorker" in navigator&&self===top) navigator.serviceWorker.register("hizlandir.js").then(async()=>{ await navigator.serviceWorker.ready; let y; try{ y=sessionStorage.getItem("iklim-y"); sessionStorage.setItem("iklim-y","1"); }catch{ y=1; } if(!y&&document.getElementById("mikrofon").hidden) location.reload(); }).catch(()=>{});
 /*ICERIK*/
 /* ───── Buradan düzenleyebilirsiniz ─────
-   Bir metni değiştirirseniz eski ses kaydı kullanılmaz, o metni tarayıcının sesi okur. */
+   Bir metni değiştirirseniz eski ses kaydı kullanılmaz, o metni canlı Ses 2 okur. */
 const AYAR = {
   ekrandakiSoru: 4,
   enUzunKayit: 20        // saniye
 };
-const acilis = yer => `Merhaba, ben İklim! Dünyamız neden ısınıyor, biliyor musun? Çünkü arabalar ve fabrikalar havaya görünmez gazlar salıyor. Bu gazlar Dünya'yı battaniye gibi sarıyor. Bana soru sormak istiyorsan, aşağıdaki mikrofon şekline basılı tut ve sorunu sor. İstersen ${yer} sorulardan birini de senin için cevaplayabilirim.`;
-const ACILIS_RESIM = ["","a","ab","abc","",""];
-const DEVAM = ["Başka ne merak ediyorsun?","Bana bir soru daha sorar mısın?","Sırada hangi soru var?"];
+const acilis = yer => `Merhaba, ben İklim! Bana iklim, doğa, hayvanlar ve çevre hakkında istediğin soruyu sorabilirsin. Ama önce bir büyüğün bu dediklerimi dinlesin. Mikrofonla soru sorarsan, sesin Cloudflare adlı bir şirketin yapay zekâsına iletilecek. Büyüğün bunu onaylıyorsa, mikrofon şekline basılı tutup bana bir soru sorabilir ya da ${yer} sorulardan birini seçebilirsin.`;
+const ACILIS_RESIM = ["","abc","","",""];
+const DEVAM = ["Bana başka bir soru sorabilirsin.","İstersen başka bir soru daha sorabilirsin.","Aklına başka bir soru gelirse, bana sorabilirsin."];
 // [soru, cevap, resim, her cümlede görünen parçalar]
 const SORULAR = [
+  ["Dünyamız neden ısınıyor?","Çünkü arabalar ve fabrikalar havaya görünmez gazlar salıyor. Bu gazlar Dünya'yı battaniye gibi sarıyor. Battaniye kalınlaşınca Dünyamız da yavaş yavaş ısınıyor.","isinma",["ab","abc","abcd"]],
   ["Buzullar neden eriyor?","Buzullar, hava ve denizler ısındığı için eriyor. Güneşte kalan dondurma gibi düşün! Dünya ne kadar az ısınırsa, o kadar çok buz korunur.","buz",["a","ab","ab"]],
   ["Ağaçlar bize nasıl yardım ediyor?","Ağaçlar, havadaki karbondioksit gazını içine çeker. Bu gaz, Dünya'yı ısıtan gazlardan biri. Üstelik ağaçlar gölge yapar, kuşlara da yuva olur.","agac",["ab","ab","ac"]],
   ["Rüzgârdan elektrik olur mu?","Olur, bu benim en sevdiğim iş! Ben üfleyince rüzgâr türbininin kanatları döner. Kanatlar dönünce elektrik üretilir, hem de duman çıkmadan.","ruzgar",["a","ab","abc"]],
@@ -194,7 +197,7 @@ const SOZ = {
 const tamCevap = i => `${SORULAR[i][1]} ${DEVAM[i%DEVAM.length]}`;
 const cumlele = m => (m.match(/[^.!?…]+[.!?…]*/g)||[m]).map(c=>c.trim()).filter(Boolean);
 const kimlik = m => { let h=5381; for(const c of m) h=(h*33^c.codePointAt(0))>>>0; return h.toString(36); };
-const TUM_METINLER = [acilis("sağdaki"),acilis("aşağıdaki"),...SORULAR.map((_,i)=>tamCevap(i)),...Object.values(SOZ)];
+const TUM_METINLER = [acilis("sağdaki"),acilis("aşağıdaki"),...SORULAR.map((_,i)=>tamCevap(i)),...DEVAM,...Object.values(SOZ)];
 /*SON*/
 /* ── Resimler: her sahne harfli parçalardan oluşur; İklim anlattıkça parçalar belirir ── */
 const M="#12294A", yy=(x,y,ic,ek="")=>`<g transform="translate(${x} ${y})${ek}">${ic}</g>`;
@@ -325,22 +328,22 @@ function kare(t){
   requestAnimationFrame(kare);
 }
 /* ── Konuşma ──
-   Sıra: hazır ses kaydı → sunucudan gelen doğal ses → tarayıcının Türkçe sesi → yalnızca yazı */
+   Hep Ses 2: hazır metinler kayıttan, yapay zekânın yazdıkları ses2.js ile tarayıcıda okunur. Ses 2 çalışamazsa yalnızca yazı görünür. */
 const calar=new Audio(); let sesCtx=null, kaynak=null, calarCalisir=true; let aktif=null, sesListesi=window.SES_LISTE||null;
 const sesBellek=new Map();
 const listeHazir=sesListesi?Promise.resolve():fetch("ses/liste.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(l=>{sesListesi=l;});
-async function sesAl(metin,b64,hiz){
+async function sesAl(metin){
   const k=kimlik(metin); if(sesBellek.has(k)) return sesBellek.get(k);
-  await listeHazir; const kayit=sesListesi[k]; if(!b64&&!kayit) return null;
+  await listeHazir; const kayit=sesListesi[k]; if(!kayit) return null;
   try{
     // Sayfaya gömülü kayıtlar fetch kullanmadan açılır; bazı siteler ve önizleme pencereleri fetch'i engeller.
-    const gomulu=b64||(kayit.d.startsWith("data:")?kayit.d.split(",")[1]:"");
+    const gomulu=(kayit.d.startsWith("data:")?kayit.d.split(",")[1]:"");
     const veri=gomulu?Uint8Array.from(atob(gomulu),c=>c.charCodeAt(0)).buffer:await fetch(kayit.d).then(r=>{ if(!r.ok) throw r.status; return r.arrayBuffer(); });
     const url=URL.createObjectURL(new Blob([veri],{type:"audio/mpeg"}));
     const h=await new OfflineAudioContext(1,1,24000).decodeAudioData(veri.slice(0)), x=h.getChannelData(0), adim=h.sampleRate/30, zarf=[];
     for(let i=0;i<x.length;i+=adim){ let t=0,n=0; for(let j=i|0;j<i+adim&&j<x.length;j+=4){t+=x[j]*x[j];n++;} zarf.push(Math.sqrt(t/n)); }
     const tepe=[...zarf].sort((a,b)=>a-b)[Math.floor(zarf.length*.95)]||1;
-    const s={url,tampon:h,hiz:(b64?hiz:kayit.h)||1,zarf:zarf.map(v=>Math.min(1,v/tepe)),zaman:kayit?.z||zamanBul(metin,zarf.map(v=>v/tepe))};
+    const s={url,tampon:h,hiz:kayit.h||1,zarf:zarf.map(v=>Math.min(1,v/tepe)),zaman:kayit?.z||zamanBul(metin,zarf.map(v=>v/tepe))};
     sesBellek.set(k,s); return s;
   }catch(e){ console.warn("Ses açılamadı",e); return null; }
 }
@@ -350,24 +353,53 @@ function zamanBul(metin,z){
   const durak=[]; for(let i=0,b=-1;i<=z.length;i++){ if(z[i]<.08){ if(b<0) b=i; } else if(b>=0){ if(i-b>3) durak.push([i/30,(i-b)/30]); b=-1; } }
   return tahmin(metin,z.length/30).map((t,i)=>{ if(!i) return 0; let en=t,p=-1; for(const [s,u] of durak){ const q=u-Math.abs(s-t)*.3; if(Math.abs(s-t)<1.6&&q>p){p=q;en=s;} } return en; });
 }
-let sesler=[], tarayiciSesi=true;
-const turkceSes=()=>{ const t=sesler.filter(v=>/^tr/i.test(v.lang)); return t.find(v=>/emel|yelda|seda|filiz|female|kadın/i.test(v.name))||t.find(v=>/natural|online|google|premium|enhanced|geli/i.test(v.name))||t[0]; };
-const seslerYukle=()=>{ sesler=window.speechSynthesis?speechSynthesis.getVoices():[]; };
-seslerYukle(); if(window.speechSynthesis) speechSynthesis.onvoiceschanged=seslerYukle;
-
-function tarayiciOku(metin,no){
-  const v=turkceSes(); if(!window.speechSynthesis||!tarayiciSesi||(sesler.length&&!v)) return null;
-  // Cümleler tek seferde sıraya konur; aralarda bekleme olmaz.
-  const c=cumlele(metin), bolum=[]; c.forEach((x,i)=>{ const s=bolum.at(-1); if(s&&s.m.length+x.length<190) s.m+=" "+x; else bolum.push({m:x,i}); });
-  return new Promise(son=>{
-    let basladi=false; const u0=performance.now();
-    window._u=bolum.map((b,k)=>{ const u=new SpeechSynthesisUtterance(b.m); u.lang="tr-TR"; if(v) u.voice=v; u.rate=1.02; u.pitch=1.35;
-      u.onstart=()=>{ if(no!==sira) return; if(!basladi){ basladi=true; aktif={zaman:tahmin(metin,metin.length/14),bas:performance.now(),t(){return (performance.now()-this.bas)/1000;}}; } aktif.bas=performance.now()-aktif.zaman[b.i]*1000-20; };
-      u.onerror=()=>son(basladi); if(k===bolum.length-1) u.onend=()=>son(true); return u; });
-    window._u.forEach(u=>speechSynthesis.speak(u));
-    setTimeout(()=>{ if(!basladi&&no===sira){ tarayiciSesi=false; speechSynthesis.cancel(); son(false); } },2500);
-    setTimeout(()=>son(true),metin.length*160+6000);
-  });
+/* ── Canlı Ses 2 ── */
+let isci=null, ses2="yok", ses2Oran=0; const bekleyen=new Map(); // yok | iniyor | hazir | olmadi
+const isaret={al(){ try{ return localStorage.getItem("iklim-ses2-deneme"); }catch{} },yaz(v){ try{ v?localStorage.setItem("iklim-ses2-deneme",v):localStorage.removeItem("iklim-ses2-deneme"); }catch{} }};
+let ses2Bitti; const ses2Sonuc=new Promise(r=>ses2Bitti=r);
+function ses2Yukle(){
+  if(isci||ses2==="olmadi") return;
+  const olmadi=n=>{ console.warn("Ses 2 açılamadı:",n); ses2="olmadi"; isaret.yaz(""); isci?.terminate(); for(const f of bekleyen.values()) f(null); bekleyen.clear(); ses2Bitti(false); };
+  if(isaret.al()==="2") { isaret.yaz(""); return olmadi("bu cihazda bellek yetmiyor olabilir"); } // iki kez çöktüyse zorlamaz
+  try{ isci=new Worker("ses2.js",{type:"module"}); }catch(e){ return olmadi(e.message); }
+  ses2="iniyor"; isaret.yaz(isaret.al()==="1"?"2":"1");
+  isci.onerror=e=>olmadi(e.message||"dosya yüklenemedi");
+  isci.onmessage=({data:d})=>{
+    if(d.tur==="indi"){ ses2Oran=d.oran; if(hal==="dusunuyor"&&istekYazisi) yaz(sesYazisi()); }
+    else if(d.tur==="hazir"){ ses2="hazir"; if(istekYazisi) yaz("Sesim hazır, cevabını düşünüyorum."); isaret.yaz(""); ses2Bitti(true); }
+    else if(d.tur==="olmadi") olmadi(d.neden);
+    else if(d.tur==="ses"){ const k=d.no+":"+d.i, f=bekleyen.get(k); bekleyen.delete(k); if(d.hata) console.warn("Ses 2:",d.hata); f?.(d.hata?null:d); }
+  };
+  isci.postMessage({tur:"yukle"});
+}
+addEventListener("pagehide",()=>{ if(ses2==="iniyor") isaret.yaz(""); });
+let istekYazisi=false, okuNo=0;
+const sesYazisi=()=>`Sesimi hazırlıyorum, yüzde ${Math.floor(ses2Oran*100)}. Bu sadece ilk seferde olur.`;
+// Cümleleri sırayla okutur; ilki hazır olunca konuşma başlar, ötekiler o sırada hazırlanır.
+function ses2Hazirla(metin){
+  const no=++okuNo; isci?.postMessage({tur:"iptal",no}); for(const [k,f] of bekleyen){ f(null); bekleyen.delete(k); }
+  return cumlele(metin).map((c,i)=>{
+    if(sesListesi?.[kimlik(c)]) return sesAl(c).then(s=>s&&{tampon:s.tampon,zarf:s.zarf});
+    if(ses2==="olmadi"||!isci) return Promise.resolve(null);
+    return new Promise(r=>{ bekleyen.set(no+":"+i,r); isci.postMessage({tur:"oku",no,i,metin:c}); }).then(d=>{ if(!d) return null;
+      sesCtxAc(); const t=sesCtx.createBuffer(1,d.ses.length,d.oran); t.copyToChannel(d.ses,0);
+      const z=[], a=d.oran/30; for(let p=0;p<d.ses.length;p+=a){ let q=0,n=0; for(let j=p|0;j<p+a&&j<d.ses.length;j+=4){q+=d.ses[j]**2;n++;} z.push(Math.min(1,Math.sqrt(q/n)/.17)); } return {tampon:t,zarf:z,ms:d.ms}; }); });
+}
+// Arada takılmasın diye, kalan cümleler yetişecek kadar hazırlanınca konuşmaya başlatır.
+async function akisBekle(metin,parcalar){
+  const c=cumlele(metin), p=await parcalar[0]; if(!p?.ms) return;
+  let uret=0, cal=0, eksik=0;
+  for(let i=1;i<c.length;i++){ if(!sesListesi?.[kimlik(c[i])]) uret+=c[i].length*p.ms/c[0].length; cal+=c[i-1].length*58+260; eksik=Math.max(eksik,uret-cal); }
+  if(eksik>0) await Promise.race([Promise.all(parcalar),new Promise(r=>setTimeout(r,eksik*1.15+300))]);
+}
+function sessizOku(c,i,no){ const sure=c.length*.075+.8, b=performance.now(); aktif={sabit:i,t:()=>(performance.now()-b)/1000}; return new Promise(r=>setTimeout(r,sure*1000)); }
+async function cumlelerleOku(parcalar,no){
+  const c=anlatim.cumleler;
+  for(let i=0;i<c.length;i++){
+    const p=await parcalar[i]; if(no!==sira) return; if(i) await new Promise(r=>setTimeout(r,260)); if(no!==sira) return;
+    if(!(p&&await tamponOku({...p,hiz:1,sabit:i},no))&&no===sira) await sessizOku(c[i],i,no);
+    if(no!==sira) return; aktif=null;
+  }
 }
 function calarOku(s,no){ return new Promise(son=>{
   calar.onended=()=>son(true); calar.onerror=()=>son(false); calar.onpause=()=>{ if(no!==sira) son(true); };
@@ -379,13 +411,13 @@ async function tamponOku(s,no){
     sesCtxAc(); await Promise.race([sesCtx.resume(),new Promise(r=>setTimeout(r,1000))]); if(no!==sira||sesCtx.state!=="running") return false;
     return await new Promise(son=>{ const k=kaynak=sesCtx.createBufferSource(), bas=sesCtx.currentTime;
       k.buffer=s.tampon; k.playbackRate.value=s.hiz; k.connect(sesCtx.destination); k.onended=()=>{ if(kaynak===k) kaynak=null; son(true); };
-      k.start(); aktif={zaman:s.zaman,zarf:s.zarf,t:()=>(sesCtx.currentTime-bas)*s.hiz}; });
+      k.start(); aktif={zaman:s.zaman,zarf:s.zarf,t:()=>(sesCtx.currentTime-bas)*s.hiz,sabit:s.sabit}; });
   }catch(e){ console.warn("Kayıt çalınamadı",e); return false; }
 }
 function sesCtxAc(){ const C=window.AudioContext||window.webkitAudioContext; if(!sesCtx) sesCtx=new C(); if(sesCtx.state!=="running") sesCtx.resume().catch(()=>{}); }
-function sus(){ sira++; aktif=null; calar.pause(); if(kaynak){ const k=kaynak; kaynak=null; k.stop(); } if(window.speechSynthesis) speechSynthesis.cancel(); vurgula(""); }
+function sus(){ sira++; aktif=null; istekYazisi=false; calar.pause(); if(kaynak){ const k=kaynak; kaynak=null; k.stop(); } vurgula(""); }
 let gosterilen=-1, anlatim=null;
-function konusmaKare(){ if(!aktif||!anlatim) return; const t=aktif.t(); let i=0; while(i+1<aktif.zaman.length&&aktif.zaman[i+1]<=t+.05) i++; if(i!==gosterilen) cumleGoster(i); }
+function konusmaKare(){ if(!aktif||!anlatim) return; if(aktif.sabit!=null){ if(aktif.sabit!==gosterilen) cumleGoster(aktif.sabit); return; } const t=aktif.t(); let i=0; while(i+1<aktif.zaman.length&&aktif.zaman[i+1]<=t+.05) i++; if(i!==gosterilen) cumleGoster(i); }
 function cumleGoster(i){
   gosterilen=i; const {cumleler,sahne,adimlar}=anlatim, c=cumleler[i]; yaz(c); vurgula(c);
   if(!sahne) return resimYap("",""); 
@@ -396,13 +428,12 @@ function vurgula(c){ $("mikrofon").querySelector("i").classList.toggle("davet",/
 async function soyle(metin,sec={}){
   sus(); try{ sesCtxAc(); }catch{} const no=sira, h=sec.h||"konusuyor"; if(h==="konusuyor") sonSoz=[metin,sec];
   anlatim={cumleler:cumlele(metin),sahne:sec.sahne,adimlar:sec.adimlar}; halYap(h); cumleGoster(0);
-  const s=await sesAl(metin,sec.ses,sec.hiz); if(no!==sira) return;
+  const s=await sesAl(metin); if(no!==sira) return;
   let oldu=false;
   if(s&&calarCalisir){ oldu=await calarOku(s,no); if(no!==sira) return; if(!oldu) calarCalisir=false; }
   if(s&&!oldu) oldu=await tamponOku(s,no);
   if(no!==sira) return;
-  if(!oldu) oldu=await tarayiciOku(metin,no); if(no!==sira) return;
-  if(!oldu){ const sure=metin.length*.075+1, b=performance.now(); aktif={zaman:tahmin(metin,sure),t:()=>(performance.now()-b)/1000}; await new Promise(r=>setTimeout(r,sure*1000)); if(no!==sira) return; }
+  if(!oldu) await cumlelerleOku(sec.parcalar||ses2Hazirla(metin),no); if(no!==sira) return;
   aktif=null; vurgula(""); if(h==="konusuyor") halYap("bekliyor");
 }
 function yaz(metin){ $("soz").textContent=metin; }
@@ -490,6 +521,7 @@ async function wavYap(blob,ctx){
   for(let i=0;i<p.length;i++){const x=Math.max(-1,Math.min(1,p[i])); b.setInt16(44+i*2,x*32767,true);}
   const u=new Uint8Array(b.buffer); let s=""; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s);
 }
+const dusunBitsin=async tur=>{ while(aktif&&tur===turNo) await new Promise(r=>setTimeout(r,100)); };
 async function sor(icerik,tur){
   const kontrol=istek=new AbortController(), zaman=setTimeout(()=>kontrol.abort("zaman"),30000);
   try{
@@ -501,7 +533,10 @@ async function sor(icerik,tur){
     if(j.ozel){ duyulan(""); return void soyle(j.cevap); } // uygunsuz ya da üzücü söz ekrana yazılmaz
     if(!j.soru) return void soyle(SOZ.anlamadim);
     if(tur!==turNo) return; duyulan(j.soru); if(!j.ozel){ animsa(j.soru,j.cevap); isaretle(j.soru); oner(j.oneriler); }
-    soyle(j.ozel?j.cevap:`${j.cevap} ${j.devam}`.trim(),{ses:j.sesli,hiz:j.sesHiz,...(j.ozel?{}:j.cizim?{sahne:canliSahne(j.cizim),adimlar:j.cizim.adimlar}:{sahne:j.sahne})});
+    const metin=`${j.cevap} ${j.devam}`.trim(), parcalar=ses2Hazirla(metin);
+    if(ses2==="iniyor"){ await dusunBitsin(tur); if(tur!==turNo) return; istekYazisi=true; yaz(sesYazisi()); }
+    await akisBekle(metin,parcalar); if(tur!==turNo) return;
+    soyle(metin,{parcalar,...(j.cizim?{sahne:canliSahne(j.cizim),adimlar:j.cizim.adimlar}:{sahne:j.sahne})});
   }catch(e){ if(istek!==kontrol) return; console.error(e); soyle(SOZ.hata); }
   finally{ clearTimeout(zaman); if(istek===kontrol) istek=null; }
 }
@@ -523,8 +558,9 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden) birakildi
 $("tekrar").onclick=()=>soyle(...sonSoz);
 $("dur").onclick=()=>{ sus(); halYap("bekliyor"); };
 $("basla").onclick=()=>{
+  if(sunucu) ses2Yukle(); else durumSor().then(v=>{ sunucu=v; if(v) ses2Yukle(); });
   $("basla").hidden=$("buyukler").hidden=true; $("mikrofon").hidden=$("yardimci").hidden=$("sorular").hidden=false; $("mikrofon").focus({focusVisible:false});
-  soyle(acilis(innerWidth>960?"sağdaki":"aşağıdaki"),{sahne:"isinma",adimlar:ACILIS_RESIM});
+  soyle(acilis(innerWidth>960?"sağdaki":"aşağıdaki"),{sahne:"dunya",adimlar:ACILIS_RESIM});
 };
 requestAnimationFrame(kare);
 yaz("Merhaba! Ben İklim. Dünyamız hakkında konuşmaya var mısın?"); listele();

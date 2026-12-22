@@ -1,14 +1,10 @@
-// İklim'in sunucusu: çocuğun sesini yazıya çevirir, kısa bir cevap üretir, cevabı doğal bir sesle okur.
+// İklim'in sunucusu: çocuğun sesini yazıya çevirir, kısa bir cevap üretir. Cevabı sayfa, Ses 2 ile kendisi okur.
 // Aynı anda ekranda çizilecek nesneleri de yapay zekâ seçer. Sayfa: public/iklim/
 // Ses, soru ve cevap hiçbir yere kaydedilmez.
 const DINLEYEN = "@cf/openai/whisper-large-v3-turbo";
 const DUSUNEN = "@cf/google/gemma-4-26b-a4b-it";
 
-// Microsoft Azure Türkçe kadın sesi. Azure biraz yavaş okur, sayfa "calma" kadar hızlı çalar; böylece ses kız çocuğu sesine yaklaşır.
-// Daha ince ses için calma değerini 1.25 yapın, daha olgun ses için 1.10.
-const SES = { ad: "tr-TR-EmelNeural", perde: "+10%", hiz: "-12%", calma: 1.18 };
-
-const DEVAM = ["Başka ne merak ediyorsun?", "Bana bir soru daha sorar mısın?", "Sırada hangi soru var?", ""];
+const DEVAM = ["Bana başka bir soru sorabilirsin.", "İstersen başka bir soru daha sorabilirsin.", "Aklına başka bir soru gelirse, bana sorabilirsin."];
 const RESIMLER = {
   isinma: "ısınma ve sera gazı", buz: "buzullar, kutuplar, penguenler", agac: "ağaçlar ve ormanlar", ruzgar: "rüzgâr ve elektrik", ev: "çocuğun evde yapabilecekleri",
   ayi: "yalnızca kutup ayıları", hava: "hava durumu, yağmur ve iklim", kar: "kar ve kış", deniz: "denizler", araba: "arabalar ve hava kirliliği",
@@ -40,7 +36,7 @@ SORU: Penguenler uçabilir mi?
 SORU: Penguenler ne yer?
 KURALLAR
 - Arkadaşınla konuşur gibi, akıcı ve doğal konuş.
-- Her zaman Türkçe konuş. 2 ila 4 kısa cümle kur. Ezber gibi değil, o anda düşünmüş gibi, soruya özel cevap ver. Bir ilkokul çocuğunun bildiği kelimeleri kullan; zor bir kelime gerekirse hemen açıkla.
+- Her zaman Türkçe konuş. 2 ya da 3 kısa cümle kur; her cümle en çok 14 kelime olsun. Ezber gibi değil, o anda düşünmüş gibi, soruya özel cevap ver. Bir ilkokul çocuğunun bildiği kelimeleri kullan; zor bir kelime gerekirse hemen açıkla.
 - Cümlelerin içinde emoji, liste, yıldız, başlık, bağlantı ve kısaltma kullanma. Sayıları gerekmedikçe kullanma.
 - Yalnızca iklim, hava, doğa, hayvanlar, enerji, geri dönüşüm ve çevre hakkında konuş. Selam verirse ya da nasıl olduğunu sorarsa kısa ve neşeli karşılık ver. Başka konu sorulursa bir cümleyle kibarca iklim konusuna dön.
 - Bilimsel olarak doğru konuş. Emin değilsen bilmediğini söyle ve birlikte bir büyüğe sormayı öner.
@@ -120,29 +116,6 @@ function coz(yazi, sorulan) {
 }
 const soruTemizle = s => { const t = temizle(s); return t.length > 6 && t.length < 60 && t.endsWith("?") ? t : ""; };
 
-const xml = s => s.replace(/[<>&"']/g, c => `&#${c.charCodeAt(0)};`);
-
-// Metni MP3'e çevirir. Azure anahtarı yoksa veya kota bittiyse boş döner; sayfa tarayıcının sesini kullanır.
-async function seslendir(metin, env) {
-  if (!env.SES_ANAHTAR || !env.SES_BOLGE) return null;
-  try {
-    const r = await fetch(`https://${env.SES_BOLGE.trim()}.tts.speech.microsoft.com/cognitiveservices/v1`, {
-      method: "POST",
-      headers: {
-        "Ocp-Apim-Subscription-Key": env.SES_ANAHTAR.trim(), "Content-Type": "application/ssml+xml",
-        "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "iklim"
-      },
-      body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="tr-TR"><voice name="${SES.ad}"><prosody pitch="${SES.perde}" rate="${SES.hiz}">${xml(metin)}</prosody></voice></speak>`,
-      signal: AbortSignal.timeout(8000)
-    });
-    if (!r.ok) { console.error("Ses hatası:", r.status); return null; }
-    const b = new Uint8Array(await r.arrayBuffer());
-    let s = "";
-    for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
-    return btoa(s);
-  } catch (e) { console.error("Ses hatası:", e?.message); return null; }
-}
-
 const dusun = async (env, messages, uzunluk, sicaklik) => {
   const c = await env.AI.run(DUSUNEN, { messages, max_completion_tokens: uzunluk, temperature: sicaklik, chat_template_kwargs: { enable_thinking: false } });
   return String(c?.choices?.[0]?.message?.content ?? c?.response ?? "");
@@ -178,7 +151,7 @@ async function cevapla(govde, env) {
   if (!cevap) return yanit({ hata: "bos" }, 502);
   const devam = DEVAM[Math.floor(Math.random() * DEVAM.length)];
   const sahne = IPUCU.find(([, k]) => k.test(`${soru} ${cevap}`))?.[0] || "dunya"; // Çizim gelmezse hazır resim
-  return yanit({ soru, cevap, devam, sahne, cizim, oneriler, sesHiz: SES.calma, sesli: await seslendir(`${cevap} ${devam}`.trim(), env) });
+  return yanit({ soru, cevap, devam, sahne, cizim, oneriler });
 }
 
 async function onerVer(govde, env) {

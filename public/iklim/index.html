@@ -185,6 +185,8 @@ const SOZ = {
   kurulmadi: "Şu an seni duyamıyorum, çünkü yapay zekâ bağlantım henüz kurulmamış. Ama hazır sorulardan birini seçebilirsin!",
   cok: "Çok fazla soru geldi, biraz nefes almam lazım. Bu arada hazır sorulardan birini seçebilirsin.",
   hata: "Bu soruya cevap veremedim. Hazır sorulardan birini seçebilir ya da biraz sonra tekrar deneyebilirsin.",
+  uygunsuz: "Bu konuda sana ben yardımcı olamam. İstersen güvendiğin bir büyüğüne sorabilirsin. Hadi, birlikte doğa hakkında konuşalım!",
+  aile: "Bunu merak etmen çok normal. Bu soruyu en güzel ailen cevaplar, istersen onlara sor. Bana da doğayla ilgili bir soru sorabilirsin!",
   buyuk: "Bunu bana söylediğin için teşekkür ederim. Bu senin suçun değil. Ben bir yapay zekâyım, bu yüzden lütfen hemen güvendiğin bir büyüğe, örneğin öğretmenine anlat. Tehlikedeysen yüz on ikiyi arayabilirsin."
 };
 /* ─────────────────────────────────────── */
@@ -494,6 +496,8 @@ async function sor(icerik,tur){
     const j=await r.json().catch(()=>({})); if(istek!==kontrol) return;
     if(r.status===429) return void soyle(SOZ.cok);
     if(!r.ok) throw new Error(j.hata||r.status);
+    if(tur!==turNo) return;
+    if(j.ozel){ duyulan(""); return void soyle(j.cevap); } // uygunsuz ya da üzücü söz ekrana yazılmaz
     if(!j.soru) return void soyle(SOZ.anlamadim);
     if(tur!==turNo) return; duyulan(j.soru); if(!j.ozel){ animsa(j.soru,j.cevap); isaretle(j.soru); oner(j.oneriler); }
     soyle(j.ozel?j.cevap:`${j.cevap} ${j.devam}`.trim(),{ses:j.sesli,hiz:j.sesHiz,...(j.ozel?{}:j.cizim?{sahne:canliSahne(j.cizim),adimlar:j.cizim.adimlar}:{sahne:j.sahne})});

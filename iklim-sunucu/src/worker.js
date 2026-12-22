@@ -1,8 +1,13 @@
-// İklim'in sunucusu: çocuğun sesini yazıya çevirir, kısa bir cevap üretir. Cevabı sayfa, Ses 2 ile kendisi okur.
+import { METINLER } from "./metinler.js";
+// İklim'in sunucusu: çocuğun sesini yazıya çevirir, kısa bir cevap üretir. Cevabı Azure sesiyle okur; Azure anahtarı yoksa sayfa Ses 2 kullanır.
 // Aynı anda ekranda çizilecek nesneleri de yapay zekâ seçer. Sayfa: public/iklim/
 // Ses, soru ve cevap hiçbir yere kaydedilmez.
 const DINLEYEN = "@cf/openai/whisper-large-v3-turbo";
 const DUSUNEN = "@cf/google/gemma-4-26b-a4b-it";
+
+// Microsoft Azure Türkçe kadın sesi. Sayfa sesi "calma" kadar hızlı çalar, bu sesi kız çocuğuna yaklaştırır; "hiz" yavaşlatarak bunu dengeler.
+// Ayarı değiştirince "surum"u da değiştirin, hazır konuşmalar yeniden kaydedilsin.
+const SES = { surum: "1", ad: "tr-TR-EmelNeural", perde: "+8%", hiz: "-6%", calma: 1.12 };
 
 const DEVAM = ["Bana başka bir soru sorabilirsin.", "İstersen başka bir soru daha sorabilirsin.", "Aklına başka bir soru gelirse, bana sorabilirsin."];
 const RESIMLER = {
@@ -116,6 +121,37 @@ function coz(yazi, sorulan) {
 }
 const soruTemizle = s => { const t = temizle(s); return t.length > 6 && t.length < 60 && t.endsWith("?") ? t : ""; };
 
+const xml = s => s.replace(/[<>&"']/g, c => `&#${c.charCodeAt(0)};`).replace(/Cloudflare/g, '<sub alias="Klaudfler">Cloudflare</sub>');
+const sesVar = env => Boolean(env.SES_ANAHTAR && env.SES_BOLGE);
+// Metni MP3'e çevirir; olmazsa boş döner.
+async function seslendir(metin, env) {
+  if (!sesVar(env)) return null;
+  try {
+    const r = await fetch(`https://${env.SES_BOLGE.trim().toLowerCase().replace(/\s/g, "")}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: "POST",
+      headers: { "Ocp-Apim-Subscription-Key": env.SES_ANAHTAR.trim(), "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "iklim" },
+      body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="tr-TR"><voice name="${SES.ad}"><prosody pitch="${SES.perde}" rate="${SES.hiz}">${xml(metin)}</prosody></voice></speak>`,
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!r.ok) { console.error("Azure ses hatası:", r.status); return null; }
+    const b = await r.arrayBuffer(); return b.byteLength ? b : null;
+  } catch (e) { console.error("Azure ses hatası:", e?.message); return null; }
+}
+const b64 = a => { const b = new Uint8Array(a); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
+
+// Sayfadaki sabit konuşmalar: Azure'a bir kez okutulur, sonra depodan verilir.
+async function kayitVer(k, env) {
+  if (!Object.hasOwn(METINLER, k)) return yanit({ hata: "yok" }, 404);
+  const ad = `${SES.surum}:${k}`;
+  let ses = await env.KAYITLAR?.get(ad, "arrayBuffer").catch(() => null);
+  if (!ses) {
+    ses = await seslendir(METINLER[k], env);
+    if (!ses) return yanit({ hata: "ses" }, 503);
+    await env.KAYITLAR?.put(ad, ses).catch(e => console.error("Depo hatası:", e?.message));
+  }
+  return new Response(ses, { headers: { "content-type": "audio/mpeg", "cache-control": "public, max-age=86400" } });
+}
+
 const dusun = async (env, messages, uzunluk, sicaklik) => {
   const c = await env.AI.run(DUSUNEN, { messages, max_completion_tokens: uzunluk, temperature: sicaklik, chat_template_kwargs: { enable_thinking: false } });
   return String(c?.choices?.[0]?.message?.content ?? c?.response ?? "");
@@ -151,7 +187,8 @@ async function cevapla(govde, env) {
   if (!cevap) return yanit({ hata: "bos" }, 502);
   const devam = DEVAM[Math.floor(Math.random() * DEVAM.length)];
   const sahne = IPUCU.find(([, k]) => k.test(`${soru} ${cevap}`))?.[0] || "dunya"; // Çizim gelmezse hazır resim
-  return yanit({ soru, cevap, devam, sahne, cizim, oneriler });
+  const ses = await seslendir(`${cevap} ${devam}`, env);
+  return yanit({ soru, cevap, devam, sahne, cizim, oneriler, sesli: ses && b64(ses) });
 }
 
 async function onerVer(govde, env) {
@@ -177,8 +214,10 @@ export default {
 
 async function yonlendir(istek, url, env, izinli) {
   if (istek.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" } });
-  if (url.pathname === "/api/durum") return yanit({ hazir: Boolean(env.AI) });
+  if (url.pathname === "/api/durum") return yanit({ hazir: Boolean(env.AI), ses: sesVar(env) && { hiz: SES.calma, surum: SES.surum } });
   if (url.pathname === "/") return new Response("İklim'in sunucusu çalışıyor.", { headers: { "content-type": "text/plain; charset=utf-8" } });
+  const kayit = url.pathname.match(/^\/api\/kayit\/([a-z0-9]{1,8})$/);
+  if (kayit && istek.method === "GET") return izinli ? kayitVer(kayit[1], env) : yanit({ hata: "kaynak" }, 403);
   const is = { "/api/sor": cevapla, "/api/oneri": onerVer }[url.pathname];
   if (!is) return yanit({ hata: "yok" }, 404);
   if (istek.method !== "POST") return yanit({ hata: "yontem" }, 405);

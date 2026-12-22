@@ -166,6 +166,8 @@ Sunucuyu ilk kez bağlamak:
 2. Proje adı `iklim`, kök dizin (root directory) `iklim-sunucu`, deploy komutu `npx wrangler deploy`.
 3. Çıkan `https://iklim.….workers.dev` adresini `public/iklim/ayar.json` içine yaz.
 
-Ses: Hazır metinler kayıttan, yapay zekânın yazdığı cevaplar `ses2.js` ile tarayıcıda okunur; ikisi de aynı sestir (Ses 2). Canlı ses için ilk kullanımda yaklaşık 160 MB iner ve tarayıcıda saklanır. Dosyalar ve lisansları `public/iklim/model/` klasöründedir.
+Ses: Worker'da `SES_ANAHTAR` ve `SES_BOLGE` secret'ları varsa her şeyi Azure (Emel) okur; sabit konuşmalar bir kez okutulup Cloudflare KV'de saklanır. Yoksa Ses 2 kullanılır: sabit metinler `public/iklim/ses/` kayıtlarından, canlı cevaplar `ses2.js` ile (ilk kullanımda yaklaşık 160 MB iner). Anahtarı repoya yazma; repo herkese açıktır. Azure'a yalnızca İklim'in söyleyeceği metin gider, çocuğun sesi gitmez.
+
+Sesin inceliği: `iklim-sunucu/src/worker.js` içindeki `SES` ayarı. Sabit metinler `iklim-sunucu/src/metinler.js` içinde de bulunur; sayfadakiyle aynı olmalıdır.
 
 `index.html` içindeki bir metin değişirse eski kaydı kullanılmaz; yeni metni, sunucu bağlıysa canlı Ses 2 okur.

@@ -332,19 +332,26 @@ function kare(t){
 const calar=new Audio(); let sesCtx=null, kaynak=null, calarCalisir=true; let aktif=null, sesListesi=window.SES_LISTE||null;
 const sesBellek=new Map();
 const listeHazir=sesListesi?Promise.resolve():fetch("ses/liste.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(l=>{sesListesi=l;});
+let sunucuSes=null; // Azure açıksa {hiz,surum}
+async function sesYap(veri,metin,hiz,z){
+  const url=URL.createObjectURL(new Blob([veri],{type:"audio/mpeg"}));
+  const h=await new OfflineAudioContext(1,1,24000).decodeAudioData(veri.slice(0)), x=h.getChannelData(0), adim=h.sampleRate/30, zarf=[];
+  for(let i=0;i<x.length;i+=adim){ let t=0,n=0; for(let j=i|0;j<i+adim&&j<x.length;j+=4){t+=x[j]*x[j];n++;} zarf.push(Math.sqrt(t/n)); }
+  const tepe=[...zarf].sort((a,b)=>a-b)[Math.floor(zarf.length*.95)]||1;
+  return {url,tampon:h,hiz,zarf:zarf.map(v=>Math.min(1,v/tepe)),zaman:z||zamanBul(metin,zarf.map(v=>v/tepe))};
+}
+const cozB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 async function sesAl(metin){
   const k=kimlik(metin); if(sesBellek.has(k)) return sesBellek.get(k);
   await listeHazir; const kayit=sesListesi[k]; if(!kayit) return null;
+  if(sunucuSes) try{
+    const r=await fetch(`${sunucuAdresi}/api/kayit/${k}?s=${sunucuSes.surum}`,{signal:AbortSignal.timeout?.(9000)}); if(!r.ok) throw r.status;
+    const s=await sesYap(await r.arrayBuffer(),metin,sunucuSes.hiz); sesBellek.set(k,s); return s;
+  }catch(e){ console.warn("Azure kaydı alınamadı, yedek kayıt çalınıyor",e); }
   try{
     // Sayfaya gömülü kayıtlar fetch kullanmadan açılır; bazı siteler ve önizleme pencereleri fetch'i engeller.
-    const gomulu=(kayit.d.startsWith("data:")?kayit.d.split(",")[1]:"");
-    const veri=gomulu?Uint8Array.from(atob(gomulu),c=>c.charCodeAt(0)).buffer:await fetch(kayit.d).then(r=>{ if(!r.ok) throw r.status; return r.arrayBuffer(); });
-    const url=URL.createObjectURL(new Blob([veri],{type:"audio/mpeg"}));
-    const h=await new OfflineAudioContext(1,1,24000).decodeAudioData(veri.slice(0)), x=h.getChannelData(0), adim=h.sampleRate/30, zarf=[];
-    for(let i=0;i<x.length;i+=adim){ let t=0,n=0; for(let j=i|0;j<i+adim&&j<x.length;j+=4){t+=x[j]*x[j];n++;} zarf.push(Math.sqrt(t/n)); }
-    const tepe=[...zarf].sort((a,b)=>a-b)[Math.floor(zarf.length*.95)]||1;
-    const s={url,tampon:h,hiz:kayit.h||1,zarf:zarf.map(v=>Math.min(1,v/tepe)),zaman:kayit?.z||zamanBul(metin,zarf.map(v=>v/tepe))};
-    sesBellek.set(k,s); return s;
+    const veri=kayit.d.startsWith("data:")?cozB64(kayit.d.split(",")[1]):await fetch(kayit.d).then(r=>{ if(!r.ok) throw r.status; return r.arrayBuffer(); });
+    const s=await sesYap(veri,metin,1,kayit.z); if(!sunucuSes) sesBellek.set(k,s); return s;
   }catch(e){ console.warn("Ses açılamadı",e); return null; }
 }
 // Cümle başlarını harf sayısına ve sesteki duraklara bakarak bulur.
@@ -445,7 +452,7 @@ function vurgula(c){ $("mikrofon").querySelector("i").classList.toggle("davet",/
 async function soyle(metin,sec={}){
   sus(); try{ sesCtxAc(); }catch{} const no=sira, h=sec.h||"konusuyor"; if(h==="konusuyor") sonSoz=[metin,sec];
   anlatim={cumleler:cumlele(metin),sahne:sec.sahne,adimlar:sec.adimlar}; halYap(h); cumleGoster(0);
-  const s=await sesAl(metin); if(no!==sira) return;
+  const s=sec.hazirSes||await sesAl(metin); if(no!==sira) return;
   let oldu=false;
   if(s&&calarCalisir){ oldu=await calarOku(s,no); if(no!==sira) return; if(!oldu) calarCalisir=false; }
   if(s&&!oldu) oldu=await tamponOku(s,no);
@@ -550,10 +557,16 @@ async function sor(icerik,tur){
     if(j.ozel){ duyulan(""); return void soyle(j.cevap); } // uygunsuz ya da üzücü söz ekrana yazılmaz
     if(!j.soru) return void soyle(SOZ.anlamadim);
     if(tur!==turNo) return; duyulan(j.soru); if(!j.ozel){ animsa(j.soru,j.cevap); isaretle(j.soru); oner(j.oneriler); }
-    const metin=`${j.cevap} ${j.devam}`.trim(), parcalar=ses2Hazirla(metin);
+    const metin=`${j.cevap} ${j.devam}`.trim(), resim=()=>j.cizim?{sahne:canliSahne(j.cizim),adimlar:j.cizim.adimlar}:{sahne:j.sahne};
+    if(sunucuSes){ // Azure: ses cevapla birlikte gelir; gelmezse yazı görünür
+      const s=j.sesli?await sesYap(cozB64(j.sesli),metin,sunucuSes.hiz).catch(()=>null):null; if(tur!==turNo) return;
+      if(aktif) await dusunBitsin(tur); if(tur!==turNo) return;
+      return void soyle(metin,{hazirSes:s,parcalar:s?null:cumlele(metin).map(()=>Promise.resolve(null)),...resim()});
+    }
+    const parcalar=ses2Hazirla(metin);
     if(ses2==="iniyor"){ await dusunBitsin(tur); if(tur!==turNo) return; istekYazisi=true; yaz(sesYazisi()); }
     await akisBekle(metin,parcalar); if(tur!==turNo) return;
-    soyle(metin,{parcalar,...(j.cizim?{sahne:canliSahne(j.cizim),adimlar:j.cizim.adimlar}:{sahne:j.sahne})});
+    soyle(metin,{parcalar,...resim()});
   }catch(e){ if(istek!==kontrol) return; console.error(e); soyle(SOZ.hata); }
   finally{ clearTimeout(zaman); if(istek===kontrol) istek=null; }
 }
@@ -561,7 +574,7 @@ let sunucuAdresi=null;
 async function durumSor(){ try{
   if(sunucuAdresi===null) sunucuAdresi=String((await fetch("ayar.json",{cache:"no-cache"}).then(r=>r.json())).sunucu||"").trim().replace(/\/+$/,"");
   if(!sunucuAdresi) return false;
-  const r=await fetch(sunucuAdresi+"/api/durum"); return r.ok&&(await r.json()).hazir===true; }catch{ return false; } }
+  const r=await fetch(sunucuAdresi+"/api/durum"); if(!r.ok) return false; const j=await r.json(); sunucuSes=j.ses||null; return j.hazir===true; }catch{ return false; } }
 
 const m=$("mikrofon");
 m.addEventListener("pointerdown",e=>{ if(e.button) return; try{m.setPointerCapture(e.pointerId)}catch{} basildi(); });
@@ -574,14 +587,16 @@ document.addEventListener("visibilitychange",()=>{ if(document.hidden) birakildi
 
 $("tekrar").onclick=()=>soyle(...sonSoz);
 $("dur").onclick=()=>{ sus(); halYap("bekliyor"); };
-$("basla").onclick=()=>{
-  if(sunucu) ses2Yukle(); else durumSor().then(v=>{ sunucu=v; if(v) ses2Yukle(); });
+const acilisMetni=()=>acilis(innerWidth>960?"sağdaki":"aşağıdaki");
+$("basla").onclick=async()=>{
+  try{ sesCtxAc(); }catch{}
   $("basla").hidden=$("buyukler").hidden=true; $("mikrofon").hidden=$("yardimci").hidden=$("sorular").hidden=false; $("mikrofon").focus({focusVisible:false});
-  soyle(acilis(innerWidth>960?"sağdaki":"aşağıdaki"),{sahne:"dunya",adimlar:ACILIS_RESIM});
+  await Promise.race([durumSozu,new Promise(r=>setTimeout(r,2500))]); if(sunucu&&!sunucuSes) ses2Yukle();
+  soyle(acilisMetni(),{sahne:"dunya",adimlar:ACILIS_RESIM});
 };
 requestAnimationFrame(kare);
 yaz("Merhaba! Ben İklim. Dünyamız hakkında konuşmaya var mısın?"); listele();
-durumSor().then(v=>{ sunucu=v; tazele(); });
+const durumSozu=durumSor().then(v=>{ sunucu=v; tazele(); if(sunucuSes) sesAl(acilisMetni()).then(()=>sesAl(SOZ.dusun)); });
 </script>
 </body>
 </html>

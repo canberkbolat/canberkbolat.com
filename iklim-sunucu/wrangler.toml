@@ -9,6 +9,10 @@ IZINLI = "https://canberkbolat.com,https://www.canberkbolat.com"
 [ai]
 binding = "AI"
 
+# Azure ile okunan sabit konuşmaların deposu (ilk yayında kendiliğinden oluşur)
+[[kv_namespaces]]
+binding = "KAYITLAR"
+
 # Aynı internet bağlantısından dakikada en çok 20 istek
 [[ratelimits]]
 name = "SINIR"

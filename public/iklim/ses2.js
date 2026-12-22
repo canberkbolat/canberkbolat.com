@@ -3,12 +3,11 @@
 import * as ort from "./model/ort.wasm.min.mjs";
 import { RubberBandInterface } from "./model/rubberband.mjs";
 
-const ORNEK = 44100, PARCA = 3072, HIZ = 1.15;
-let ADIM = 6; // çok çekirdek varsa 8: daha temiz ses
+const ORNEK = 44100, PARCA = 3072, HIZ = 1.15, ADIM = 6; // 6 adımdan azında kelimeler bozuluyor
 const TINI = 1.22, PERDE = 1.22, HEDEF = 5.9; // Ses 2'nin ayarları: tını, perde, saniyedeki hece
 const S = {}; let harf, ttl, dp, rb, kuyruk = Promise.resolve(), gecerli = 0;
 
-async function indir() {
+async function indir(is) {
   const kok = new URL("./model/", import.meta.url), m = await (await fetch(new URL("model.json", kok), { cache: "no-cache" })).json();
   let depo = null; try { depo = await caches.open("iklim-" + m.surum); for (const k of await caches.keys()) if (k.startsWith("iklim-") && k !== "iklim-" + m.surum) caches.delete(k); } catch {}
   const toplam = Object.values(m.dosyalar).reduce((a, d) => a + d.boyut, 0); let inen = 0;
@@ -27,13 +26,12 @@ async function indir() {
     }
   };
   const birlestir = async d => { const b = new Uint8Array(d.boyut); let k = 0; for (const p of d.parca) { const x = await al(p); b.set(x, k); k += x.length; } if (k !== d.boyut) throw new Error("eksik dosya"); return b; };
-  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1;
+  ort.env.wasm.numThreads = self.crossOriginIsolated ? is : 1;
   ort.env.wasm.wasmPaths = kok.href;
   for (const ad of ["sure", "metin", "ses", "uretici"]) S[ad] = await ort.InferenceSession.create(await birlestir(m.dosyalar[ad]));
   harf = new Int32Array((await birlestir(m.dosyalar.harf)).buffer);
   const v = (await birlestir(m.dosyalar.konusmaci)).buffer, d = Array.from(new BigInt64Array(v, 0, 6), Number), f = new Float32Array(v, 48), n = d[1] * d[2];
   ttl = new ort.Tensor("float32", f.slice(0, n), [1, d[1], d[2]]); dp = new ort.Tensor("float32", f.slice(n, n + d[4] * d[5]), [1, d[4], d[5]]);
-  if (ort.env.wasm.numThreads > 2) ADIM = 8;
   await uret("Merhaba."); // ilk çalıştırma yavaştır, onu burada yapar
   rb = await RubberBandInterface.initialize(await WebAssembly.compile(await (await fetch(new URL("rubberband.wasm", kok))).arrayBuffer()));
 }
@@ -90,7 +88,7 @@ async function oku(metin) {
 }
 let hazir;
 onmessage = ({ data }) => {
-  if (data.tur === "yukle") hazir ??= indir().then(() => postMessage({ tur: "hazir", is: ort.env.wasm.numThreads }), e => { postMessage({ tur: "olmadi", neden: String(e?.message || e) }); throw e; });
+  if (data.tur === "yukle") hazir ??= indir(data.is).then(() => postMessage({ tur: "hazir", is: ort.env.wasm.numThreads }), e => { postMessage({ tur: "olmadi", neden: String(e?.message || e) }); throw e; });
   if (data.tur === "iptal") gecerli = data.no;
   if (data.tur === "oku") kuyruk = kuyruk.then(async () => {
     if (data.no < gecerli) return; await hazir;

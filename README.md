@@ -151,3 +151,19 @@ Kartvizitin arkasındaki karekod `canberkbolat.com/kartvizit` adresini açar. Sa
 - Rehber kartı: `public/kartvizit/Canberk_Bolat.vcf`
 
 Telefon numarası veya e-posta değişirse `.vcf` dosyasını güncelle. Bu adresi silme ya da taşıma: basılı kartvizitlerdeki karekod buraya bakıyor.
+
+## İklim (çocuklar için konuşan maskot)
+
+Sayfa: `canberkbolat.com/iklim/`. Sitede bu sayfaya bağlantı yoktur ve arama motorlarına kapalıdır (`noindex`).
+
+- `public/iklim/`: sayfa ve hazır ses kayıtları. Hazır sorular `index.html` içindeki "Buradan düzenleyebilirsiniz" bölümündedir.
+- `public/iklim/ayar.json`: yapay zekâ sunucusunun adresi. Boşsa yalnızca hazır sorular çalışır.
+- `iklim-sunucu/`: Cloudflare Workers üzerinde çalışan ücretsiz yapay zekâ bağlantısı. GitHub Pages'te değil, Cloudflare'de yayınlanır.
+
+Sunucuyu ilk kez bağlamak:
+
+1. dash.cloudflare.com → **Workers & Pages** → **Create application** → **GitHub** → bu repo.
+2. Proje adı `iklim`, kök dizin (root directory) `iklim-sunucu`, deploy komutu `npx wrangler deploy`.
+3. Çıkan `https://iklim.….workers.dev` adresini `public/iklim/ayar.json` içine yaz.
+
+Canlı cevaplarda doğal ses için (isteğe bağlı) Worker'ın **Settings → Variables and Secrets** bölümüne `SES_ANAHTAR` ve `SES_BOLGE` adlı iki secret ekle (Azure Speech, F0 ücretsiz plan). Anahtarı repoya yazma; repo herkese açıktır.

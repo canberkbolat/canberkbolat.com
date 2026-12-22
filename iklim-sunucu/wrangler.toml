@@ -1,0 +1,16 @@
+name = "iklim"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+IZINLI = "https://canberkbolat.com,https://www.canberkbolat.com"
+
+[ai]
+binding = "AI"
+
+# Aynı internet bağlantısından dakikada en çok 20 istek
+[[ratelimits]]
+name = "SINIR"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }

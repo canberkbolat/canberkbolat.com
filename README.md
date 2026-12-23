@@ -50,6 +50,7 @@ GitHub'da klasöre girip **Add file → Upload files** ile PDF'i sürükleyip b�
 Dosyaları `public/dosyalar/structural-analysis-1-practice/` klasörüne yükle; ders sayfasının sağ sütununda listelenir.
 
 Kurs için de aynısı geçerli: `public/dosyalar/imo-2026-aralik-sap2000/` klasörüne konan dosyalar kurs sayfasındaki "Kurs dosyaları" bölümünde listelenir.
+Kursta dersten önce indirilecek dosyalar `public/dosyalar/imo-2026-aralik-sap2000/dersten-once/` klasörüne konur; aynı bölümde ayrı başlıkla listelenir.
 Not: Kurs sayfası şifreli olsa da bu klasördeki dosyalar repo ve doğrudan bağlantı üzerinden herkese açıktır.
 
 ## Ödev eklemek

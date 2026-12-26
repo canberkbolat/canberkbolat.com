@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculate Column and Beam Weight – INS307 Assignment 6</title>
+<style>
+:root{--red:#b3202a;--ink:#1a202c;--grey:#5b6573;--line:#d9dee5;--ok:#1b7f4b;--bad:#b3202a;--bg:#f5f6f8}
+*{box-sizing:border-box}body{margin:0;font-family:Calibri,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:24px;margin:0 0 4px;color:var(--red)}.sub{color:var(--grey);margin:0 0 22px}
+#drop{border:2px dashed #9aa5b4;border-radius:14px;background:#fff;padding:42px 20px;text-align:center;cursor:pointer;transition:.15s}
+#drop.over{border-color:var(--red);background:#fff4f4}#drop b{font-size:18px}#drop small{display:block;color:var(--grey);margin-top:8px}
+button.pick{margin-top:14px;background:var(--red);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-size:15px;cursor:pointer}
+#res{display:none;margin-top:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.big{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+.big .n{font-size:44px;font-weight:700;line-height:1}.big .u{font-size:18px;color:var(--grey);margin-left:4px}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:700;font-size:14px;color:#fff}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}
+.split{display:flex;gap:26px;flex-wrap:wrap;margin-top:12px;color:var(--grey)}.split b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}th{background:#eef1f5;font-weight:600}
+h2{font-size:16px;margin:0 0 10px}.ck{list-style:none;padding:0;margin:0}.ck li{padding:5px 0}
+.ck .y::before{content:"✔ ";color:var(--ok)}.ck .n::before{content:"✖ ";color:var(--bad)}
+.warn{background:#fff7e6;border:1px solid #f0cf8a;color:#6b4a00;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.err{background:#fdecec;border:1px solid #f0a4a4;color:#7a1414;border-radius:10px;padding:12px 14px;margin-top:16px;display:none}
+.note{color:var(--grey);font-size:13px;margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>Calculate Column and Beam Weight</h1>
+<p class="sub">INS307 Structural Analysis I – Assignment 6 &nbsp;|&nbsp; Eskişehir Technical University, Department of Civil Engineering</p>
+<div id="drop"><b>Drag your SAP2000 <code>.s2k</code> (or <code>.$2k</code>) file here</b>
+<small>In SAP2000: File &gt; Export &gt; SAP2000 .s2k Text File &nbsp;·&nbsp; Your file never leaves your computer; the calculation runs in your browser.</small>
+<button class="pick" type="button">Choose file</button><input id="file" type="file" accept=".s2k,.$2k,.txt" hidden></div>
+<div class="err" id="err"></div>
+<div id="res">
+ <div class="card"><div class="big"><div><span class="n" id="tot">0</span><span class="u">kN</span></div>
+ <div><div style="color:var(--grey);font-size:13px">Total weight of columns and beams</div><span class="badge" id="bd"></span></div></div>
+ <div class="split"><span>Columns: <b id="wc"></b> kN (<span id="nc"></span> elements)</span><span>Beams: <b id="wb"></b> kN (<span id="nb"></span> elements)</span><span>Weight limit: <b id="lim"></b> kN</span></div></div>
+ <div class="warn" id="warn" style="display:none"></div>
+ <div class="card"><h2>Rule check (for information)</h2><ul class="ck" id="ck"></ul></div>
+ <div class="card"><h2>Breakdown by section</h2><table><thead><tr><th>Section</th><th>Count</th><th>Total length (m)</th><th>Weight (kN)</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <p class="note">For steel sections the weight is calculated from the kg/m values in the ESTÜ Structural Steel Catalog; for reinforced concrete sections it is the section area × 25 kN/m³. Walls (reinforced concrete) are included in the column weight. This page is a preliminary check; the final evaluation is done by the assignment checking program.</p>
+</div></div>
+<script>
+// .s2k / .$2k ayrıştırıcı ve ağırlık hesabı
+function parseS2K(text){
+  const raw=text.replace(/\r/g,'').split('\n');
+  const lines=[];let buf='';
+  for(const l of raw){
+    if(/\s_\s*$/.test(l)){buf+=l.replace(/\s_\s*$/,' ');continue;}
+    lines.push(buf+l);buf='';
+  }
+  const tables={};let cur=null;
+  for(const l of lines){
+    const m=l.match(/^TABLE:\s+"([^"]+)"/);
+    if(m){cur=m[1];tables[cur]=[];continue;}
+    if(cur&&/^\s+\S/.test(l)){tables[cur].push(kv(l));}
+    else if(/^\s*$/.test(l)){/* boş satır */}
+    else if(/^END TABLE DATA/.test(l)) cur=null;
+  }
+  return tables;
+}
+function kv(line){
+  const o={};const re=/([A-Za-z0-9_\.]+)=("([^"]*)"|\S+)/g;let m;
+  while((m=re.exec(line))){o[m[1]]=m[3]!==undefined?m[3]:m[2];}
+  return o;
+}
+function computeWeights(tables){
+  const need=['FRAME SECTION PROPERTIES 01 - GENERAL','CONNECTIVITY - FRAME','FRAME SECTION ASSIGNMENTS','MATERIAL PROPERTIES 02 - BASIC MECHANICAL PROPERTIES','JOINT COORDINATES'];
+  for(const t of need) if(!tables[t]) throw new Error('Table "'+t+'" was not found in the file. The file must be a SAP2000 .s2k file (File > Export > SAP2000 .s2k Text File).');
+  const mat={};for(const r of tables['MATERIAL PROPERTIES 02 - BASIC MECHANICAL PROPERTIES']) if(r.Material) mat[r.Material]=parseFloat(r.UnitWeight);
+  const sec={};for(const r of tables['FRAME SECTION PROPERTIES 01 - GENERAL']) if(r.SectionName&&r.Area!==undefined) sec[r.SectionName]={area:parseFloat(r.Area),mat:r.Material};
+  const jt={};for(const r of tables['JOINT COORDINATES']) jt[r.Joint]=[+(r.XorR??r.X??0),+(r.Y??0),+(r.Z??0)];
+  const asg={};for(const r of tables['FRAME SECTION ASSIGNMENTS']) asg[r.Frame]=r.AnalSect;
+  const pos={};
+  const res={frames:[],bySection:{},cols:0,beams:0,wcol:0,wbeam:0,total:0,problems:[],counts:{steelCol:0,steelBeam:0,wall:0,gecici:0,other:0}};
+  for(const r of tables['CONNECTIVITY - FRAME']){
+    const f=r.Frame, s=asg[f];
+    if(!s){res.problems.push(f+': no section assigned');continue;}
+    const sp=sec[s];
+    if(!sp){res.problems.push(f+': definition of section "'+s+'" not found');continue;}
+    const uw=mat[sp.mat];
+    if(!(uw>0)){res.problems.push(f+': material unit weight could not be read ('+sp.mat+')');continue;}
+    const a=jt[r.JointI],b=jt[r.JointJ];
+    let L=parseFloat(r.Length);
+    if(a&&b){L=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
+    const vertical=a&&b&&Math.abs(a[2]-b[2])>1e-6&&Math.hypot(a[0]-b[0],a[1]-b[1])<1e-6;
+    const cm=CATALOG[s];
+    const w=(cm!==undefined)?cm*L*9.80665/1000:sp.area*L*uw;
+    res.frames.push({f,s,L,w,col:vertical});
+    const e=res.bySection[s]||(res.bySection[s]={n:0,len:0,w:0,col:0,beam:0});
+    e.n++;e.len+=L;e.w+=w;vertical?e.col++:e.beam++;
+    if(vertical){res.cols++;res.wcol+=w;}else{res.beams++;res.wbeam+=w;}
+    res.total+=w;
+    const mx=a&&b?((a[0]+b[0])/2).toFixed(3):f, my=a&&b?((a[1]+b[1])/2).toFixed(3):f;
+    const key=(vertical?'C':'B')+'|'+mx+'|'+my+(vertical?'':'|'+(a&&b?Math.abs(a[0]-b[0])>1e-6?'X':'Y':''));
+    (pos[key]=pos[key]||{col:vertical,secs:new Set()}).secs.add(s);
+  }
+  res.mismatch=[];
+  for(const k in pos){
+    const p=pos[k];
+    if(p.secs.size>1){res.mismatch.push(k);continue;}
+    const s=[...p.secs][0];
+    const steel=s.startsWith('ESTUSteel_'),wall=/^ESTUConcrete_P\d+x\d+$/.test(s);
+    if(s.toUpperCase().includes('GECICI')) res.counts.gecici++;
+    else if(p.col&&steel) res.counts.steelCol++;
+    else if(!p.col&&steel) res.counts.steelBeam++;
+    else if(p.col&&wall) res.counts.wall++;
+  }
+  res.nPosCol=Object.values(pos).filter(p=>p.col).length;res.nPosBeam=Object.values(pos).filter(p=>!p.col).length;
+  return res;
+}
+const CATALOG={"ESTUSteel_IPE200_S235":22.363,"ESTUSteel_IPE200_S275":22.363,"ESTUSteel_IPE200_S355":22.363,"ESTUSteel_IPE220_S235":26.198,"ESTUSteel_IPE220_S275":26.198,"ESTUSteel_IPE220_S355":26.198,"ESTUSteel_IPE240_S235":30.71,"ESTUSteel_IPE240_S275":30.71,"ESTUSteel_IPE240_S355":30.71,"ESTUSteel_IPE270_S235":36.071,"ESTUSteel_IPE270_S275":36.071,"ESTUSteel_IPE270_S355":36.071,"ESTUSteel_IPE300_S235":42.246,"ESTUSteel_IPE300_S275":42.246,"ESTUSteel_IPE300_S355":42.246,"ESTUSteel_IPE330_S235":49.152,"ESTUSteel_IPE330_S275":49.152,"ESTUSteel_IPE330_S355":49.152,"ESTUSteel_IPE360_S235":57.098,"ESTUSteel_IPE360_S275":57.098,"ESTUSteel_IPE360_S355":57.098,"ESTUSteel_IPE400_S235":66.312,"ESTUSteel_IPE400_S275":66.312,"ESTUSteel_IPE400_S355":66.312,"ESTUSteel_IPE450_S235":77.582,"ESTUSteel_IPE450_S275":77.582,"ESTUSteel_IPE450_S355":77.582,"ESTUSteel_IPE500_S235":90.692,"ESTUSteel_IPE500_S275":90.692,"ESTUSteel_IPE500_S355":90.692,"ESTUSteel_IPE550_S235":105.527,"ESTUSteel_IPE550_S275":105.527,"ESTUSteel_IPE550_S355":105.527,"ESTUSteel_IPE600_S235":122.458,"ESTUSteel_IPE600_S275":122.458,"ESTUSteel_IPE600_S355":122.458,"ESTUSteel_HEA160_S235":30.44,"ESTUSteel_HEA160_S275":30.44,"ESTUSteel_HEA160_S355":30.44,"ESTUSteel_HEA180_S235":35.526,"ESTUSteel_HEA180_S275":35.526,"ESTUSteel_HEA180_S355":35.526,"ESTUSteel_HEA200_S235":42.263,"ESTUSteel_HEA200_S275":42.263,"ESTUSteel_HEA200_S355":42.263,"ESTUSteel_HEA220_S235":50.514,"ESTUSteel_HEA220_S275":50.514,"ESTUSteel_HEA220_S355":50.514,"ESTUSteel_HEA240_S235":60.324,"ESTUSteel_HEA240_S275":60.324,"ESTUSteel_HEA240_S355":60.324,"ESTUSteel_HEA260_S235":68.163,"ESTUSteel_HEA260_S275":68.163,"ESTUSteel_HEA260_S355":68.163,"ESTUSteel_HEA280_S235":76.363,"ESTUSteel_HEA280_S275":76.363,"ESTUSteel_HEA280_S355":76.363,"ESTUSteel_HEA300_S235":88.347,"ESTUSteel_HEA300_S275":88.347,"ESTUSteel_HEA300_S355":88.347,"ESTUSteel_HEA320_S235":97.642,"ESTUSteel_HEA320_S275":97.642,"ESTUSteel_HEA320_S355":97.642,"ESTUSteel_HEA340_S235":104.789,"ESTUSteel_HEA340_S275":104.789,"ESTUSteel_HEA340_S355":104.789,"ESTUSteel_HEA360_S235":112.078,"ESTUSteel_HEA360_S275":112.078,"ESTUSteel_HEA360_S355":112.078,"ESTUSteel_HEA400_S235":124.81,"ESTUSteel_HEA400_S275":124.81,"ESTUSteel_HEA400_S355":124.81,"ESTUSteel_HEA450_S235":139.765,"ESTUSteel_HEA450_S275":139.765,"ESTUSteel_HEA450_S355":139.765,"ESTUSteel_HEB160_S235":42.591,"ESTUSteel_HEB160_S275":42.591,"ESTUSteel_HEB160_S355":42.591,"ESTUSteel_HEB180_S235":51.226,"ESTUSteel_HEB180_S275":51.226,"ESTUSteel_HEB180_S355":51.226,"ESTUSteel_HEB200_S235":61.299,"ESTUSteel_HEB200_S275":61.299,"ESTUSteel_HEB200_S355":61.299,"ESTUSteel_HEB220_S235":71.473,"ESTUSteel_HEB220_S275":71.473,"ESTUSteel_HEB220_S355":71.473,"ESTUSteel_HEB240_S235":83.206,"ESTUSteel_HEB240_S275":83.206,"ESTUSteel_HEB240_S355":83.206,"ESTUSteel_HEB260_S235":92.989,"ESTUSteel_HEB260_S275":92.989,"ESTUSteel_HEB260_S355":92.989,"ESTUSteel_HEB280_S235":103.131,"ESTUSteel_HEB280_S275":103.131,"ESTUSteel_HEB280_S355":103.131,"ESTUSteel_HEB300_S235":117.039,"ESTUSteel_HEB300_S275":117.039,"ESTUSteel_HEB300_S355":117.039,"ESTUSteel_HEB320_S235":126.667,"ESTUSteel_HEB320_S275":126.667,"ESTUSteel_HEB320_S355":126.667,"ESTUSteel_HEB340_S235":134.168,"ESTUSteel_HEB340_S275":134.168,"ESTUSteel_HEB340_S355":134.168,"ESTUSteel_HEB360_S235":141.81,"ESTUSteel_HEB360_S275":141.81,"ESTUSteel_HEB360_S355":141.81,"ESTUSteel_HEB400_S235":155.268,"ESTUSteel_HEB400_S275":155.268,"ESTUSteel_HEB400_S355":155.268,"ESTUSteel_HEB450_S235":171.125,"ESTUSteel_HEB450_S275":171.125,"ESTUSteel_HEB450_S355":171.125,"ESTUSteel_SHS100x5_S275":14.408,"ESTUSteel_SHS100x5_S355":14.408,"ESTUSteel_SHS120x6.3_S275":21.42,"ESTUSteel_SHS120x6.3_S355":21.42,"ESTUSteel_SHS150x5_S275":22.258,"ESTUSteel_SHS150x5_S355":22.258,"ESTUSteel_SHS150x8_S275":33.941,"ESTUSteel_SHS150x8_S355":33.941,"ESTUSteel_SHS150x10_S275":41.258,"ESTUSteel_SHS150x10_S355":41.258,"ESTUSteel_SHS200x6_S275":35.82,"ESTUSteel_SHS200x6_S355":35.82,"ESTUSteel_SHS200x8_S275":46.501,"ESTUSteel_SHS200x8_S355":46.501,"ESTUSteel_SHS200x10_S275":56.958,"ESTUSteel_SHS200x10_S355":56.958,"ESTUSteel_SHS200x12.5_S275":68.316,"ESTUSteel_SHS200x12.5_S355":68.316,"ESTUSteel_SHS250x8_S275":59.061,"ESTUSteel_SHS250x8_S355":59.061,"ESTUSteel_SHS250x10_S275":72.658,"ESTUSteel_SHS250x10_S355":72.658,"ESTUSteel_SHS250x12.5_S275":87.941,"ESTUSteel_SHS250x12.5_S355":87.941,"ESTUSteel_SHS300x8_S275":71.621,"ESTUSteel_SHS300x8_S355":71.621,"ESTUSteel_SHS300x10_S275":88.358,"ESTUSteel_SHS300x10_S355":88.358,"ESTUSteel_SHS300x12.5_S275":107.566,"ESTUSteel_SHS300x12.5_S355":107.566,"ESTUSteel_SHS300x16_S275":134.034,"ESTUSteel_SHS300x16_S355":134.034,"ESTUSteel_RHS200x100x6_S275":26.4,"ESTUSteel_RHS200x100x6_S355":26.4,"ESTUSteel_RHS200x100x8_S275":33.941,"ESTUSteel_RHS200x100x8_S355":33.941,"ESTUSteel_RHS250x150x8_S275":46.501,"ESTUSteel_RHS250x150x8_S355":46.501,"ESTUSteel_RHS250x150x10_S275":56.958,"ESTUSteel_RHS250x150x10_S355":56.958,"ESTUSteel_RHS300x200x8_S275":59.061,"ESTUSteel_RHS300x200x8_S355":59.061,"ESTUSteel_RHS300x200x10_S275":72.658,"ESTUSteel_RHS300x200x10_S355":72.658,"ESTUSteel_RHS300x200x12.5_S275":87.941,"ESTUSteel_RHS300x200x12.5_S355":87.941,"ESTUSteel_CHS88.9x4_S275":8.375,"ESTUSteel_CHS88.9x4_S355":8.375,"ESTUSteel_CHS114.3x4_S275":10.881,"ESTUSteel_CHS114.3x4_S355":10.881,"ESTUSteel_CHS114.3x5_S275":13.478,"ESTUSteel_CHS114.3x5_S355":13.478,"ESTUSteel_CHS139.7x5_S275":16.61,"ESTUSteel_CHS139.7x5_S355":16.61,"ESTUSteel_CHS139.7x6.3_S275":20.726,"ESTUSteel_CHS139.7x6.3_S355":20.726,"ESTUSteel_CHS168.3x6.3_S275":25.17,"ESTUSteel_CHS168.3x6.3_S355":25.17,"ESTUSteel_CHS168.3x8_S275":31.626,"ESTUSteel_CHS168.3x8_S355":31.626,"ESTUSteel_CHS193.7x8_S275":36.637,"ESTUSteel_CHS193.7x8_S355":36.637,"ESTUSteel_CHS219.1x8_S275":41.648,"ESTUSteel_CHS219.1x8_S355":41.648,"ESTUSteel_CHS219.1x10_S275":51.567,"ESTUSteel_CHS219.1x10_S355":51.567,"ESTUSteel_CHS244.5x10_S275":57.831,"ESTUSteel_CHS244.5x10_S355":57.831,"ESTUSteel_CHS273x10_S275":64.86,"ESTUSteel_CHS273x10_S355":64.86,"ESTUSteel_CHS273x12.5_S275":80.304,"ESTUSteel_CHS273x12.5_S355":80.304,"ESTUSteel_CHS323.9x10_S275":77.412,"ESTUSteel_CHS323.9x10_S355":77.412,"ESTUSteel_CHS323.9x12.5_S275":95.995,"ESTUSteel_CHS323.9x12.5_S355":95.995};
+if(typeof module!=='undefined') module.exports={parseS2K,computeWeights};
+
+const LIMIT_KN=500; // ağırlık limiti (kN)
+const $=id=>document.getElementById(id);
+const drop=$('drop'),fi=$('file');
+drop.addEventListener('click',()=>fi.click());
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)handle(f)});
+fi.addEventListener('change',()=>{if(fi.files[0])handle(fi.files[0])});
+function fail(m){$('res').style.display='none';const e=$('err');e.textContent=m;e.style.display='block'}
+function handle(f){
+  $('err').style.display='none';
+  if(/\.sdb$/i.test(f.name)){fail('This is an .sdb file. In SAP2000 use File > Export > SAP2000 .s2k Text File, then drop the exported .s2k file here.');return}
+  const r=new FileReader();
+  r.onload=()=>{try{show(computeWeights(parseS2K(String(r.result))),f.name)}catch(e){fail(e.message)}};
+  r.onerror=()=>fail('The file could not be read.');r.readAsText(f);
+}
+const fmt=(x,d=1)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function show(r,name){
+  if(!r.frames.length) throw new Error('No columns or beams were found in the file.');
+  $('res').style.display='block';
+  $('tot').textContent=fmt(r.total);$('wc').textContent=fmt(r.wcol);$('wb').textContent=fmt(r.wbeam);
+  $('nc').textContent=r.cols;$('nb').textContent=r.beams;$('lim').textContent=fmt(LIMIT_KN,0);
+  const ok=r.total<=LIMIT_KN&&!r.problems.length&&!r.counts.gecici&&!r.mismatch.length;
+  const b=$('bd');b.className='badge '+(ok?'ok':'bad');
+  b.textContent=r.counts.gecici?'GECICI section assigned':(r.total<=LIMIT_KN?'Limit satisfied':'Limit exceeded');
+  const w=$('warn');
+  if(r.problems.length){w.style.display='block';w.textContent='Warning: '+r.problems.slice(0,3).join('; ')+(r.problems.length>3?' …':'')}else w.style.display='none';
+  const c=r.counts,ck=$('ck');ck.innerHTML='';
+  const add=(t,y)=>{const li=document.createElement('li');li.className=y?'y':'n';li.textContent=t;ck.appendChild(li)};
+  add('Steel columns (per floor plan): '+c.steelCol+' / '+r.nPosCol+' (at least 6)',c.steelCol>=6);
+  add('Steel beams (per floor plan): '+c.steelBeam+' / '+r.nPosBeam+' (at least 6)',c.steelBeam>=6);
+  add('Walls (per floor plan): '+c.wall+' (at least 3)',c.wall>=3);
+  add('Positions with different sections on the two storeys: '+r.mismatch.length+' (must be 0)',r.mismatch.length===0);
+  add('Assigned GECICI sections: '+c.gecici+' (must be 0)',c.gecici===0);
+  const tb=$('tb');tb.innerHTML='';
+  Object.entries(r.bySection).sort((a,b)=>b[1].w-a[1].w).forEach(([s,e])=>{
+    const tr=document.createElement('tr');
+    [s,e.n,fmt(e.len,1),fmt(e.w,1)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+}
+</script></body></html>

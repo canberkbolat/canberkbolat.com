@@ -33,6 +33,9 @@ const tarih = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', 
             {o.data.yukleme_linki && (
               <a class="btn btn-line" href={o.data.yukleme_linki} target="_blank" rel="noopener">Upload your files</a>
             )}
+            {o.data.ek_butonlar.map((b) => (
+              <a class="btn btn-line" href={b.link}>{b.etiket}</a>
+            ))}
           </div>
         </div>
       </article>

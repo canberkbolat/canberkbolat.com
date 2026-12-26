@@ -19,6 +19,7 @@ const odevler = defineCollection({
     sira: z.number(),
     indirme_linki: z.string().url().optional(),
     yukleme_linki: z.string().url().optional(),
+    ek_butonlar: z.array(z.object({ etiket: z.string(), link: z.string() })).default([]), // ör. hesaplama sayfası
     son_teslim: z.coerce.date().optional(),
   }),
 });

@@ -22,15 +22,17 @@ const tam = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', ye
     <p class="empty-state">Henüz duyuru yok. Yeni duyurular burada görünecek.</p>
   ) : (
     ogeler.map(({ d, Icerik }) => (
-      <article class:list={['ann', { important: d.data.onemli }]}>
-        <time class="date" datetime={d.data.tarih.toISOString().slice(0, 10)} title={tam.format(d.data.tarih)}>
-          <span class="day">{d.data.tarih.getDate()}</span>
-          <span class="month">{ay.format(d.data.tarih)}</span>
-        </time>
+      <article class:list={['ann', { important: d.data.onemli, tarihsiz: !d.data.tarih_goster }]}>
+        {d.data.tarih_goster && (
+          <time class="date" datetime={d.data.tarih.toISOString().slice(0, 10)} title={tam.format(d.data.tarih)}>
+            <span class="day">{d.data.tarih.getDate()}</span>
+            <span class="month">{ay.format(d.data.tarih)}</span>
+          </time>
+        )}
         <div>
           {d.data.onemli && <span class="flag">Önemli</span>}
           <h3>{d.data.baslik}</h3>
-          <div class="body"><Icerik /></div>
+          {d.body?.trim() && <div class="body"><Icerik /></div>}
         </div>
       </article>
     ))

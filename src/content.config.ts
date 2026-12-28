@@ -8,6 +8,7 @@ const duyurular = defineCollection({
     baslik: z.string(),
     tarih: z.coerce.date(),
     onemli: z.boolean().default(false),
+    tarih_goster: z.boolean().default(true), // false ise tarih sitede görünmez (yalnızca sıralamada kullanılır)
   }),
 });
 

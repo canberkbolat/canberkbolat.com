@@ -153,6 +153,8 @@ p { margin: 0 0 1em; }
 
 /* Announcements */
 .ann { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 1.5rem; padding: 1.6rem 0; border-bottom: 1px solid var(--line); position: relative; }
+.ann.tarihsiz { grid-template-columns: minmax(0, 1fr); }
+.ann.tarihsiz h3:last-child { margin-bottom: 0; }
 .ann .date { text-align: left; line-height: 1; }
 .ann .day { display: block; font-size: 2.1rem; font-weight: 700; font-stretch: 125%; font-variant-numeric: tabular-nums; }
 .ann .month { display: block; margin-top: .4rem; font-size: .85rem; color: var(--muted); }

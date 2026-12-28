@@ -21,6 +21,7 @@ Vize sınavı 20 Aralık Cumartesi saat 10:00'da yapılacaktır.
 ```
 
 `onemli: true` satırı isteğe bağlıdır; duyuruyu turuncu ile vurgular.
+`tarih_goster: false` eklenirse duyurunun tarihi sitede görünmez.
 
 4. **Commit changes** de. Birkaç dakika içinde sitede görünür.
 

@@ -22,24 +22,123 @@ h2{font-size:16px;margin:0 0 10px}.ck{list-style:none;padding:0;margin:0}.ck li{
 .ck .y::before{content:"✔ ";color:var(--ok)}.ck .n::before{content:"✖ ";color:var(--bad)}
 .warn{background:#fff7e6;border:1px solid #f0cf8a;color:#6b4a00;border-radius:10px;padding:10px 14px;margin-bottom:14px}
 .err{background:#fdecec;border:1px solid #f0a4a4;color:#7a1414;border-radius:10px;padding:12px 14px;margin-top:16px;display:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.lang{display:flex;gap:5px;flex:none}
+.lang button{border:1.5px solid var(--line);background:#fff;color:var(--grey);border-radius:999px;padding:4px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
 .note{color:var(--grey);font-size:13px;margin-top:14px}
 </style></head><body><div class="wrap">
-<h1>Calculate Column and Beam Weight</h1>
-<p class="sub">INS307 Structural Analysis I – Assignment 6 &nbsp;|&nbsp; Eskişehir Technical University, Department of Civil Engineering</p>
-<div id="drop"><b>Drag your SAP2000 <code>.s2k</code> (or <code>.$2k</code>) file here</b>
-<small>In SAP2000: File &gt; Export &gt; SAP2000 .s2k Text File &nbsp;·&nbsp; Your file never leaves your computer; the calculation runs in your browser.</small>
-<button class="pick" type="button">Choose file</button><input id="file" type="file" accept=".s2k,.$2k,.txt" hidden></div>
+<div class="top"><h1 data-t="h1">Calculate Column and Beam Weight</h1><div class="lang" role="group" aria-label="Language / Dil"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="tr" aria-pressed="false">TR</button></div></div>
+<p class="sub" data-t="sub">INS307 Structural Analysis I – Assignment 6 &nbsp;|&nbsp; Eskişehir Technical University, Department of Civil Engineering</p>
+<div id="drop"><b data-t="drop">Drag your SAP2000 <code>.s2k</code> (or <code>.$2k</code>) file here</b>
+<small data-t="how">In SAP2000: File &gt; Export &gt; SAP2000 .s2k Text File &nbsp;·&nbsp; Your file never leaves your computer; the calculation runs in your browser.</small>
+<button class="pick" type="button" data-t="pick">Choose file</button><input id="file" type="file" accept=".s2k,.$2k,.txt" hidden></div>
 <div class="err" id="err"></div>
 <div id="res">
  <div class="card"><div class="big"><div><span class="n" id="tot">0</span><span class="u">kN</span></div>
- <div><div style="color:var(--grey);font-size:13px">Total weight of columns and beams</div><span class="badge" id="bd"></span></div></div>
- <div class="split"><span>Columns: <b id="wc"></b> kN (<span id="nc"></span> elements)</span><span>Beams: <b id="wb"></b> kN (<span id="nb"></span> elements)</span><span>Weight limit: <b id="lim"></b> kN</span></div></div>
+ <div><div style="color:var(--grey);font-size:13px" data-t="total">Total weight of columns and beams</div><span class="badge" id="bd"></span></div></div>
+ <div class="split"><span><span data-t="cols">Columns:</span> <b id="wc"></b> kN (<span id="nc"></span> <span data-t="el">elements</span>)</span><span><span data-t="beams">Beams:</span> <b id="wb"></b> kN (<span id="nb"></span> <span data-t="el">elements</span>)</span><span><span data-t="limit">Weight limit:</span> <b id="lim"></b> kN</span><span><span data-t="unit">File units:</span> <b id="un"></b></span></div></div>
  <div class="warn" id="warn" style="display:none"></div>
- <div class="card"><h2>Rule check (for information)</h2><ul class="ck" id="ck"></ul></div>
- <div class="card"><h2>Breakdown by section</h2><table><thead><tr><th>Section</th><th>Count</th><th>Total length (m)</th><th>Weight (kN)</th></tr></thead><tbody id="tb"></tbody></table></div>
- <p class="note">For steel sections the weight is calculated from the kg/m values in the ESTÜ Structural Steel Catalog; for reinforced concrete sections it is the section area × 25 kN/m³. Walls (reinforced concrete) are included in the column weight. This page is a preliminary check; the final evaluation is done by the assignment checking program.</p>
+ <div class="card"><h2 data-t="rules">Rule check (for information)</h2><ul class="ck" id="ck"></ul></div>
+ <div class="card"><h2 data-t="brk">Breakdown by section</h2><table><thead><tr><th data-t="th1">Section</th><th data-t="th2">Count</th><th data-t="th3">Total length (m)</th><th data-t="th4">Weight (kN)</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <p class="note" data-t="note">For steel sections the weight is calculated from the kg/m values in the ESTÜ Structural Steel Catalog; for reinforced concrete sections it is the section area × 25 kN/m³. Walls (reinforced concrete) are included in the column weight. This page is a preliminary check; the final evaluation is done by the assignment checking program.</p>
 </div></div>
 <script>
+// Metinler / Texts
+const TXT={
+ "en": {
+  "title": "Calculate Column and Beam Weight – INS307 Assignment 6",
+  "h1": "Calculate Column and Beam Weight",
+  "sub": "INS307 Structural Analysis I – Assignment 6 &nbsp;|&nbsp; Eskişehir Technical University, Department of Civil Engineering",
+  "drop": "Drag your SAP2000 <code>.s2k</code> (or <code>.$2k</code>) file here",
+  "how": "In SAP2000: File &gt; Export &gt; SAP2000 .s2k Text File &nbsp;·&nbsp; Your file never leaves your computer; the calculation runs in your browser.",
+  "pick": "Choose file",
+  "total": "Total weight of columns and beams",
+  "cols": "Columns:",
+  "beams": "Beams:",
+  "limit": "Weight limit:",
+  "el": "elements",
+  "unit": "File units:",
+  "rules": "Rule check (for information)",
+  "brk": "Breakdown by section",
+  "th1": "Section",
+  "th2": "Count",
+  "th3": "Total length (m)",
+  "th4": "Weight (kN)",
+  "note": "For steel sections the weight is calculated from the kg/m values in the ESTÜ Structural Steel Catalog; for reinforced concrete sections it is the section area × 25 kN/m³. Walls (reinforced concrete) are included in the column weight. This page is a preliminary check; the final evaluation is done by the assignment checking program.",
+  "noTable": "Table \"{0}\" was not found in the file. The file must be a SAP2000 .s2k file (File > Export > SAP2000 .s2k Text File).",
+  "noSec": "{0}: no section assigned",
+  "noDef": "{0}: definition of section \"{1}\" not found",
+  "noUW": "{0}: material unit weight could not be read ({1})",
+  "unitMiss": "The file does not state its units; kN and m were assumed. If the file is in other units, set kN, m, C in SAP2000 and export again.",
+  "noUnit": "The unit system of the file could not be read ({0}). In SAP2000 set the units to kN, m, C and export the file again.",
+  "sdb": "This is an .sdb file. In SAP2000 use File > Export > SAP2000 .s2k Text File, then drop the exported .s2k file here.",
+  "noRead": "The file could not be read.",
+  "noFrame": "No columns or beams were found in the file.",
+  "bGec": "GECICI section assigned",
+  "bOk": "Limit satisfied",
+  "bBad": "Limit exceeded",
+  "warn": "Warning: ",
+  "r1": "Steel columns (per floor plan): {0} / {1} (at least 6)",
+  "r2": "Steel beams (per floor plan): {0} / {1} (at least 6)",
+  "r3": "Walls (per floor plan): {0} (at least 3)",
+  "r4": "Positions with different sections on the two storeys: {0} (must be 0)",
+  "r5": "Assigned GECICI sections: {0} (must be 0)"
+ },
+ "tr": {
+  "title": "Kolon ve Kiriş Ağırlığı Hesapla – İNŞ307 Ödev 6",
+  "h1": "Kolon ve Kiriş Ağırlığı Hesapla",
+  "sub": "İNŞ307 Yapı Analizi I – Ödev 6 &nbsp;|&nbsp; Eskişehir Teknik Üniversitesi, İnşaat Mühendisliği Bölümü",
+  "drop": "SAP2000 <code>.s2k</code> (veya <code>.$2k</code>) dosyanızı buraya sürükleyin",
+  "how": "SAP2000’de: File &gt; Export &gt; SAP2000 .s2k Text File &nbsp;·&nbsp; Dosya bilgisayarınızdan dışarı gönderilmez, hesap tarayıcınızda yapılır.",
+  "pick": "Dosya seç",
+  "total": "Kolon + kiriş toplam ağırlığı",
+  "cols": "Kolonlar:",
+  "beams": "Kirişler:",
+  "limit": "Ağırlık limiti:",
+  "el": "eleman",
+  "unit": "Dosya birimi:",
+  "rules": "Kural kontrolü (bilgi amaçlı)",
+  "brk": "Kesitlere göre döküm",
+  "th1": "Kesit",
+  "th2": "Adet",
+  "th3": "Toplam boy (m)",
+  "th4": "Ağırlık (kN)",
+  "note": "Çelik kesitlerde ağırlık ESTÜ Çelik kataloğundaki kg/m değerinden, betonarme kesitlerde kesit alanı × 25 kN/m³ ile hesaplanır. Perdeler (betonarme) kolon ağırlığına dahildir. Bu sayfa ön kontroldür; nihai değerlendirme ödev kontrol programıyla yapılır.",
+  "noTable": "Dosyada \"{0}\" tablosu bulunamadı. Dosya SAP2000 .s2k (Export > SAP2000 .s2k Text File) olmalıdır.",
+  "noSec": "{0}: kesit ataması yok",
+  "noDef": "{0}: \"{1}\" kesit tanımı bulunamadı",
+  "noUW": "{0}: malzeme birim ağırlığı okunamadı ({1})",
+  "unitMiss": "Dosyada birim bilgisi yok; kN ve m kabul edildi. Dosya başka birimdeyse SAP2000’de kN, m, C seçip yeniden dışa aktarın.",
+  "noUnit": "Dosyanın birim sistemi okunamadı ({0}). SAP2000’de birimi kN, m, C yapıp dosyayı yeniden dışa aktarın.",
+  "sdb": "Bu bir .sdb dosyası. SAP2000’de File > Export > SAP2000 .s2k Text File ile .s2k olarak dışa aktarıp onu yükleyin.",
+  "noRead": "Dosya okunamadı.",
+  "noFrame": "Dosyada kolon/kiriş bulunamadı.",
+  "bGec": "GECICI kesit var",
+  "bOk": "Limit sağlanıyor",
+  "bBad": "Limit aşılıyor",
+  "warn": "Uyarı: ",
+  "r1": "Çelik kolon sayısı (kat planında): {0} / {1} (en az 6)",
+  "r2": "Çelik kiriş sayısı (kat planında): {0} / {1} (en az 6)",
+  "r3": "Perde sayısı (kat planında): {0} (en az 3)",
+  "r4": "Alt ve üst katta aynı kesit olmayan konum sayısı: {0} (0 olmalı)",
+  "r5": "Atanmış GECICI kesit sayısı: {0} (0 olmalı)"
+ }
+};
+// Mesajlar [anahtar, ...değer] olarak tutulur; dil değişince yeniden yazılır
+let lang='en';
+const T=(k,...a)=>TXT[lang][k].replace(/\{(\d)\}/g,(_,i)=>a[i]);
+class Err extends Error{constructor(...m){super(m.join(' '));this.m=m;}}
+// Birim dönüşümü: dosyadaki kuvvet -> kN, uzunluk -> m
+const FORCE={kn:1,n:1e-3,kgf:9.80665e-3,tonf:9.80665,ton:9.80665,lb:4.4482216152605e-3,kip:4.4482216152605};
+const LENGTH={m:1,cm:1e-2,mm:1e-3,in:0.0254,ft:0.3048};
+function readUnits(tables){
+  const name=((tables['PROGRAM CONTROL']||[]).find(r=>r.CurrUnits)||{}).CurrUnits;
+  if(!name) return {f:1,l:1,name:'KN, m, C (?)',missing:true}; // birim yazılmamış: kN-m varsayılır, uyarı gösterilir
+  const p=String(name).toLowerCase().split(',').map(x=>x.trim());
+  const f=FORCE[p[0]],l=LENGTH[p[1]];
+  if(!f||!l) throw new Err('noUnit',name);
+  return {f,l,name};
+}
 // .s2k / .$2k ayrıştırıcı ve ağırlık hesabı
 function parseS2K(text){
   const raw=text.replace(/\r/g,'').split('\n');
@@ -65,22 +164,23 @@ function kv(line){
 }
 function computeWeights(tables){
   const need=['FRAME SECTION PROPERTIES 01 - GENERAL','CONNECTIVITY - FRAME','FRAME SECTION ASSIGNMENTS','MATERIAL PROPERTIES 02 - BASIC MECHANICAL PROPERTIES','JOINT COORDINATES'];
-  for(const t of need) if(!tables[t]) throw new Error('Table "'+t+'" was not found in the file. The file must be a SAP2000 .s2k file (File > Export > SAP2000 .s2k Text File).');
-  const mat={};for(const r of tables['MATERIAL PROPERTIES 02 - BASIC MECHANICAL PROPERTIES']) if(r.Material) mat[r.Material]=parseFloat(r.UnitWeight);
-  const sec={};for(const r of tables['FRAME SECTION PROPERTIES 01 - GENERAL']) if(r.SectionName&&r.Area!==undefined) sec[r.SectionName]={area:parseFloat(r.Area),mat:r.Material};
-  const jt={};for(const r of tables['JOINT COORDINATES']) jt[r.Joint]=[+(r.XorR??r.X??0),+(r.Y??0),+(r.Z??0)];
+  for(const t of need) if(!tables[t]) throw new Err('noTable',t);
+  const U=readUnits(tables); // aşağıda tüm değerler kN ve m'ye çevrilir
+  const mat={};for(const r of tables['MATERIAL PROPERTIES 02 - BASIC MECHANICAL PROPERTIES']) if(r.Material) mat[r.Material]=parseFloat(r.UnitWeight)*U.f/U.l**3;
+  const sec={};for(const r of tables['FRAME SECTION PROPERTIES 01 - GENERAL']) if(r.SectionName&&r.Area!==undefined) sec[r.SectionName]={area:parseFloat(r.Area)*U.l**2,mat:r.Material};
+  const jt={};for(const r of tables['JOINT COORDINATES']) jt[r.Joint]=[+(r.XorR??r.X??0)*U.l,+(r.Y??0)*U.l,+(r.Z??0)*U.l];
   const asg={};for(const r of tables['FRAME SECTION ASSIGNMENTS']) asg[r.Frame]=r.AnalSect;
   const pos={};
-  const res={frames:[],bySection:{},cols:0,beams:0,wcol:0,wbeam:0,total:0,problems:[],counts:{steelCol:0,steelBeam:0,wall:0,gecici:0,other:0}};
+  const res={units:U.name,unitMissing:U.missing,frames:[],bySection:{},cols:0,beams:0,wcol:0,wbeam:0,total:0,problems:[],counts:{steelCol:0,steelBeam:0,wall:0,gecici:0,other:0}};
   for(const r of tables['CONNECTIVITY - FRAME']){
     const f=r.Frame, s=asg[f];
-    if(!s){res.problems.push(f+': no section assigned');continue;}
+    if(!s){res.problems.push(['noSec',f]);continue;}
     const sp=sec[s];
-    if(!sp){res.problems.push(f+': definition of section "'+s+'" not found');continue;}
+    if(!sp){res.problems.push(['noDef',f,s]);continue;}
     const uw=mat[sp.mat];
-    if(!(uw>0)){res.problems.push(f+': material unit weight could not be read ('+sp.mat+')');continue;}
+    if(!(uw>0)){res.problems.push(['noUW',f,sp.mat]);continue;}
     const a=jt[r.JointI],b=jt[r.JointJ];
-    let L=parseFloat(r.Length);
+    let L=parseFloat(r.Length)*U.l;
     if(a&&b){L=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
     const vertical=a&&b&&Math.abs(a[2]-b[2])>1e-6&&Math.hypot(a[0]-b[0],a[1]-b[1])<1e-6;
     const cm=CATALOG[s];
@@ -119,35 +219,47 @@ drop.addEventListener('click',()=>fi.click());
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)handle(f)});
 fi.addEventListener('change',()=>{if(fi.files[0])handle(fi.files[0])});
-function fail(m){$('res').style.display='none';const e=$('err');e.textContent=m;e.style.display='block'}
+let last=null,lastErr=null;
+function fail(...m){last=null;lastErr=m;$('res').style.display='none';const e=$('err');e.textContent=T(...m);e.style.display='block'}
 function handle(f){
-  $('err').style.display='none';
-  if(/\.sdb$/i.test(f.name)){fail('This is an .sdb file. In SAP2000 use File > Export > SAP2000 .s2k Text File, then drop the exported .s2k file here.');return}
+  $('err').style.display='none';lastErr=null;
+  if(/\.sdb$/i.test(f.name)){fail('sdb');return}
   const r=new FileReader();
-  r.onload=()=>{try{show(computeWeights(parseS2K(String(r.result))),f.name)}catch(e){fail(e.message)}};
-  r.onerror=()=>fail('The file could not be read.');r.readAsText(f);
+  r.onload=()=>{try{show(computeWeights(parseS2K(String(r.result))))}catch(e){fail(...(e.m||['noRead']))}};
+  r.onerror=()=>fail('noRead');r.readAsText(f);
 }
-const fmt=(x,d=1)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-function show(r,name){
-  if(!r.frames.length) throw new Error('No columns or beams were found in the file.');
-  $('res').style.display='block';
+const fmt=(x,d=1)=>x.toLocaleString(lang==='tr'?'tr-TR':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function show(r){
+  if(!r.frames.length) throw new Err('noFrame');
+  last=r;
+  $('res').style.display='block';$('un').textContent=r.units;
   $('tot').textContent=fmt(r.total);$('wc').textContent=fmt(r.wcol);$('wb').textContent=fmt(r.wbeam);
   $('nc').textContent=r.cols;$('nb').textContent=r.beams;$('lim').textContent=fmt(LIMIT_KN,0);
   const ok=r.total<=LIMIT_KN&&!r.problems.length&&!r.counts.gecici&&!r.mismatch.length;
   const b=$('bd');b.className='badge '+(ok?'ok':'bad');
-  b.textContent=r.counts.gecici?'GECICI section assigned':(r.total<=LIMIT_KN?'Limit satisfied':'Limit exceeded');
+  b.textContent=r.counts.gecici?T('bGec'):T(r.total<=LIMIT_KN?'bOk':'bBad');
   const w=$('warn');
-  if(r.problems.length){w.style.display='block';w.textContent='Warning: '+r.problems.slice(0,3).join('; ')+(r.problems.length>3?' …':'')}else w.style.display='none';
+  const warns=r.problems.slice(0,3);if(r.unitMissing)warns.unshift(['unitMiss']);
+  if(warns.length){w.style.display='block';w.textContent=T('warn')+warns.map(p=>T(...p)).join('; ')+(r.problems.length>3?' …':'')}else w.style.display='none';
   const c=r.counts,ck=$('ck');ck.innerHTML='';
   const add=(t,y)=>{const li=document.createElement('li');li.className=y?'y':'n';li.textContent=t;ck.appendChild(li)};
-  add('Steel columns (per floor plan): '+c.steelCol+' / '+r.nPosCol+' (at least 6)',c.steelCol>=6);
-  add('Steel beams (per floor plan): '+c.steelBeam+' / '+r.nPosBeam+' (at least 6)',c.steelBeam>=6);
-  add('Walls (per floor plan): '+c.wall+' (at least 3)',c.wall>=3);
-  add('Positions with different sections on the two storeys: '+r.mismatch.length+' (must be 0)',r.mismatch.length===0);
-  add('Assigned GECICI sections: '+c.gecici+' (must be 0)',c.gecici===0);
+  add(T('r1',c.steelCol,r.nPosCol),c.steelCol>=6);
+  add(T('r2',c.steelBeam,r.nPosBeam),c.steelBeam>=6);
+  add(T('r3',c.wall),c.wall>=3);
+  add(T('r4',r.mismatch.length),r.mismatch.length===0);
+  add(T('r5',c.gecici),c.gecici===0);
   const tb=$('tb');tb.innerHTML='';
   Object.entries(r.bySection).sort((a,b)=>b[1].w-a[1].w).forEach(([s,e])=>{
     const tr=document.createElement('tr');
     [s,e.n,fmt(e.len,1),fmt(e.w,1)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
 }
+function setLang(l){
+  lang=l;document.documentElement.lang=l;document.title=T('title');
+  document.querySelectorAll('[data-t]').forEach(e=>{e.innerHTML=TXT[l][e.dataset.t]});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
+  if(last)show(last);
+  if(lastErr)$('err').textContent=T(...lastErr);
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+setLang('en'); // varsayılan dil
 </script></body></html>
